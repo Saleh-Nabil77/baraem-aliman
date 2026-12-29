@@ -483,6 +483,7 @@ function drawCover(el){
   const id = el.dataset.book;
   const show = src => { el.innerHTML = `<img src="${src}" alt="">`; };
   if (covers[id]) return show(covers[id]);
+  if (id === "414410") return; // صفحته الأولى ليست غلافاً واضحاً
   queue = queue.then(async () => {
     if (!el.isConnected) return;
     await loadPdf();

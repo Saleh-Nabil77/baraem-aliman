@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>سلاسل للأطفال - نسخة تجريبية</title>
+<title>براعم الإيمان</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f6f4ee;--card:#fff;--ink:#1d2a26;--muted:#66736e;--acc:#0f6b56;--line:#e2ded3}
@@ -238,7 +238,7 @@ function render(keep){
   const s = series.find(x => x.id === id);
   if (!s) {
     const cats = ["الكل", ...new Set(series.map(x => x.cat))];
-    app.innerHTML = `<h1>🌙 سلاسل للأطفال</h1><p class="muted">تعلّم دينك يا بطل، خطوة بخطوة</p>` +
+    app.innerHTML = `<h1>🌙 براعم الإيمان</h1><p class="muted">تعلّم دينك يا بطل، خطوة بخطوة</p>` +
       cats.map(c => `<button data-c="${c}" class="${c === cat ? "on" : ""}">${c}</button>`).join("") +
       `<div class="grid">` + series.filter(x => cat === "الكل" || x.cat === cat).map(x =>
       `<a class="card item" href="#${x.id}">${pic(x.cover)}<div><h2>${x.name}</h2><small class="muted">${x.cat} · إعداد ${by[x.id] || ""}</small><br><span class="chip">العربية</span><span class="chip">▶ ${x.lessons.length} ${x.lessons.length > 10 ? "درساً" : "دروس"}</span>${progress(x)}</div></a>`).join("") + `</div>`;

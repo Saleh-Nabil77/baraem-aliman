@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سلاسل للأطفال - نسخة تجريبية</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1d2a26;--muted:#66736e;--acc:#0f6b56;--line:#e2ded3}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2421;--ink:#eaf1ee;--muted:#9aaaa4;--acc:#4cc2a0;--line:#2c3833}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+main{max-width:860px;margin:auto;padding:20px}
+a{color:inherit;text-decoration:none}
+h1,h2{margin:.3em 0}
+.muted{color:var(--muted)}
+.grid{margin-top:16px}
+.item{display:flex;align-items:center;gap:14px}
+.item>div:last-child{flex:1;min-width:0}
+.pic{width:38%;max-width:200px;flex:none;aspect-ratio:16/9;background:#0d1412;color:#fff;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px}
+.pic img{width:100%;height:100%;object-fit:cover}
+.item h2{font-size:1.1rem}
+.chip{display:inline-block;background:var(--line);border-radius:20px;padding:1px 10px;margin:2px 0 2px 6px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:block;margin-bottom:10px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.video{aspect-ratio:16/9;background:#0d1412;color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;margin:12px 0}
+.video img,.video iframe{width:100%;height:100%;object-fit:cover;border:0;border-radius:14px}
+.row{display:flex;align-items:center;gap:12px}
+.row .card{flex:1;min-width:0}
+.row input{width:26px;height:26px;accent-color:var(--acc);margin-bottom:10px}
+.video a{text-decoration:underline}
+button.on{background:var(--acc);color:var(--bg)}
+button{font:inherit;padding:9px 16px;margin:4px 0 4px 8px;border:1px solid var(--acc);background:transparent;color:var(--ink);border-radius:10px;cursor:pointer}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ===== أضف سلاسلك هنا =====
+// url: الصق رابط مقطع أو قائمة تشغيل من يوتيوب بين علامتي التنصيص، وتظهر صورته تلقائياً
+const series = [
+ {id:"allah", cat:"عقيدة", name:"سلسلة الله ربي", desc:"قصص قبل النوم تعرّف الطفل بأسماء الله الحسنى. من قناة قصص عمو حكيم (8 حلقات)",
+  cover:"CFqW6CymxXk", lessons:[
+   {t:"الحلقة 1: مفاجأة عمو حكيم", url:"https://youtu.be/CFqW6CymxXk"},
+   {t:"الحلقة 2: في مركز العلوم الفضائية", url:"https://youtu.be/xUxu3Cw5-L4"},
+   {t:"الحلقة 3: تغريز السيارة في الرحلة البرية", url:"https://youtu.be/m_bL9Gz7ClU"},
+   {t:"الحلقة 4: رحلة المنطاد الهوائي", url:"https://youtu.be/AspAHR3VqB8"},
+   {t:"الحلقة 5: إصابة عمو حكيم في الملعب", url:"https://youtu.be/4KR-zNh-yBo"},
+   {t:"الحلقة 6: جولة في مزرعة العم جميل", url:"https://youtu.be/vk8VronJ3GU"},
+   {t:"الحلقة 7: مسابقة حفظ القرآن", url:"https://youtu.be/8zadw6J1w2Q"},
+   {t:"الحلقة 8: في مدينة الملاهي", url:"https://youtu.be/UPw0iFGj0Iw"}]},
+ {id:"qisas", cat:"قصص", name:"قصص عمو حكيم", desc:"قصص كرتونية للأطفال: رمضان، في البحر، في الغابة. من قناة قصص عمو حكيم (29 حلقة)",
+  cover:"VbKJGKIjpzY", lessons:[
+   {t:"التاجر الصغير والصفقة المليونية", url:"https://youtu.be/VbKJGKIjpzY"},
+   {t:"سافرنا إلى المدينة المنورة", url:"https://youtu.be/OG_eDuNJTJs"},
+   {t:"متجر عمو حكيم الرمضاني", url:"https://youtu.be/q9JMO9aKYqk"},
+   {t:"لعبة المتاهة", url:"https://youtu.be/FUUGZbRgZzk"},
+   {t:"رحلة الزيتون والكنافة والمسجد الأقصى", url:"https://youtu.be/YYxXIcWoaZk"},
+   {t:"رمضان 1: هلال رمضان في الأفق", url:"https://youtu.be/mc1y63T_lG8"},
+   {t:"رمضان 2: الأطفال وختمة القرآن", url:"https://youtu.be/OEOXTn5qxUc"},
+   {t:"رمضان 3: الأطفال يعدون وجبات الإفطار", url:"https://youtu.be/U4o0gaCshg0"},
+   {t:"رمضان 4: في طابور الآيسكريم", url:"https://youtu.be/hRiyGNJkp6o"},
+   {t:"رمضان 5: رحلة القطار السريع", url:"https://youtu.be/3OXQL-QvkYk"},
+   {t:"رمضان 6: جائزة رمضان", url:"https://youtu.be/0wocw3lGSck"},
+   {t:"رمضان 7: أحمد يقرأ ثلث القرآن", url:"https://youtu.be/3odA0Tr6-hg"},
+   {t:"رمضان 8: أفراح العيد", url:"https://youtu.be/SihcWAXPnDc"},
+   {t:"البحر 1: الطريق إلى الجزيرة", url:"https://youtu.be/AxInoO-DtWI"},
+   {t:"البحر 2: مسابقة جمع الأصداف", url:"https://youtu.be/jH0HWjRCLwU"},
+   {t:"البحر 3: حصار أسماك القرش", url:"https://youtu.be/CenjFh7vq7A"},
+   {t:"البحر 4: رحلة الجبل الجليدي", url:"https://youtu.be/0kC-Ags4JB4"},
+   {t:"البحر 5: عمو صياد يسقط في الحفرة", url:"https://youtu.be/rpkIIz8i_L8"},
+   {t:"البحر 6: على شاطئ المدينة", url:"https://youtu.be/eLOIv2WbJo4"},
+   {t:"الغابة 1: حين غضب الأسد", url:"https://youtu.be/miy5Mnn2tKI"},
+   {t:"الغابة 2: تحدي النمر", url:"https://youtu.be/jTQFmGg0vmw"},
+   {t:"الغابة 3: جولة على ظهر الفيل", url:"https://youtu.be/G_gTLKHsij8"},
+   {t:"الغابة 4: الصعود إلى قمة الجبل", url:"https://youtu.be/b93gg5STU6M"},
+   {t:"الغابة 5: مشكلة في الغابة", url:"https://youtu.be/qZrKtY_GAZ4"},
+   {t:"الغابة 6: البحث عن الكتكوت", url:"https://youtu.be/JF3YbZ0St0A"},
+   {t:"الغابة 7: مسابقة نجم الغابة", url:"https://youtu.be/gUuY4-XUoI0"},
+   {t:"الغابة 8: هجوم على الغابة", url:"https://youtu.be/peAwpjRhwMQ"},
+   {t:"الغابة 9: الطريق إلى الكنز", url:"https://youtu.be/jVzChmZJXpA"},
+   {t:"الغابة 10: يوم الوداع", url:"https://youtu.be/xtHn-azQiPo"}]},
+ {id:"usool", cat:"عقيدة", name:"الأصول الثلاثة للأطفال", desc:"تعليم الأطفال الأصول الثلاثة: معرفة الله، ودينه، ونبيه ﷺ. من قناة حسن الحسيني (5 مقاطع)",
+  cover:"cfVsjZbkd-A", lessons:[
+   {t:"نشيدة الأصول الثلاثة", url:"https://www.youtube.com/watch?v=cfVsjZbkd-A"},
+   {t:"الحلقة 1: من ربك؟", url:"https://www.youtube.com/watch?v=SDvjN1JARso"},
+   {t:"الحلقة 2: ما دينك؟", url:"https://www.youtube.com/watch?v=7q28xjPFIl8"},
+   {t:"الحلقة 3: من نبيك؟", url:"https://www.youtube.com/watch?v=hYfpprV4NVI"},
+   {t:"الحلقة 4: خلاصة الحلقات", url:"https://www.youtube.com/watch?v=E_cB7NHKC1g"}]},
+ {id:"seerah", cat:"سيرة", name:"السيرة النبوية للأطفال", desc:"حياة النبي ﷺ من المولد، حلقة حلقة. د. رشا رشاد (30 حلقة)",
+  cover:"jjOcbWC16I8", lessons:[
+   {t:"مولد النبي ﷺ (نسخة جديدة)", url:"https://youtu.be/jjOcbWC16I8"},
+   {t:"مولد النبي ﷺ", url:"https://youtu.be/TEFGAfT-L_Y"},
+   {t:"في البادية", url:"https://youtu.be/-MyVlQxLi78"},
+   {t:"شق الصدر والعودة للأم", url:"https://youtu.be/i0CQm01r1SQ"},
+   {t:"وفاة الأم والجد", url:"https://youtu.be/NXeMBHu1pvA"},
+   {t:"رحلة الشام وبحيرى الراهب", url:"https://youtu.be/ulzjPH9LWg8"},
+   {t:"الزواج", url:"https://youtu.be/9X1jNqJ38x0"},
+   {t:"الوحي", url:"https://youtu.be/L91WeRMLjMI"},
+   {t:"الدعوة السرية", url:"https://youtu.be/wV1HErIet0s"},
+   {t:"الدعوة الجهرية", url:"https://youtu.be/coUbTggh-GE"},
+   {t:"الهجرة إلى الحبشة", url:"https://youtu.be/4EDh_fZsnkE"},
+   {t:"حصار المسلمين", url:"https://youtu.be/gMSs3QjyMcQ"},
+   {t:"رحلة الطائف", url:"https://youtu.be/aNmUY3UMVcc"},
+   {t:"الإسراء والمعراج", url:"https://youtu.be/ne3IQk94-ek"},
+   {t:"بيعة العقبة", url:"https://youtu.be/BM7_ag16Mbo"},
+   {t:"خطة دار الندوة", url:"https://youtu.be/2h71FpfyA8Q"},
+   {t:"الهجرة النبوية", url:"https://youtu.be/nfbvKqoSoPc"},
+   {t:"أهل المدينة", url:"https://youtu.be/bkbFHBP5U1U"},
+   {t:"غزوة بدر", url:"https://youtu.be/GBvYuQQGqBo"},
+   {t:"غزوة أحد", url:"https://youtu.be/yBKGBZw5u4A"},
+   {t:"غزوة الخندق", url:"https://youtu.be/9_i1m3lgzMg"},
+   {t:"خيانة بني قريظة", url:"https://youtu.be/YbA620SoDBE"},
+   {t:"غزوة بني قريظة", url:"https://youtu.be/nRkCAGLw1zE"},
+   {t:"صلح الحديبية", url:"https://youtu.be/885XPLT0o6Y"},
+   {t:"غزوة خيبر", url:"https://youtu.be/pZjmorTfmKo"},
+   {t:"غزوة مؤتة", url:"https://youtu.be/Llz-mwYY7W0"},
+   {t:"فتح مكة", url:"https://youtu.be/QeWPxNVsizM"},
+   {t:"غزوة حنين", url:"https://youtu.be/wde4z7Jvf2g"},
+   {t:"غزوة تبوك", url:"https://youtu.be/_YVI2mvE6Ao"},
+   {t:"حجة الوداع ووصايا الرسول ﷺ", url:"https://youtu.be/nV2k1JCCp0o"}]},
+ {id:"quran", cat:"قرآن وتفسير", name:"تفسير جزء عم للأطفال", desc:"معاني سور جزء عم. قناة أطفالنا (39 مقطعاً)",
+  cover:"lbBQ2NDzOhQ", lessons:[
+   {t:"سورة النبأ", url:"https://youtu.be/lbBQ2NDzOhQ"},
+   {t:"سورة النازعات", url:"https://youtu.be/DVTV372Shsw"},
+   {t:"سورة عبس", url:"https://youtu.be/lWUGGjYBZ8U"},
+   {t:"سورة التكوير", url:"https://youtu.be/Zzb4oQ_PCdM"},
+   {t:"سورة الانفطار", url:"https://youtu.be/f_yvJ7XSXX0"},
+   {t:"سورة المطففين", url:"https://youtu.be/wn18CCO-xTY"},
+   {t:"سورة البروج", url:"https://youtu.be/IWGq8MxbE1Q"},
+   {t:"سورة الانشقاق", url:"https://youtu.be/WwAbyQCy6pU"},
+   {t:"سورة الطارق", url:"https://youtu.be/Q2vM50DraX8"},
+   {t:"سورة الأعلى", url:"https://youtu.be/HI4rPCGf56I"},
+   {t:"سورة الغاشية", url:"https://youtu.be/U3tu7-E0y6c"},
+   {t:"سورة الفجر", url:"https://youtu.be/noP4I7Dm1qU"},
+   {t:"سورة البلد", url:"https://youtu.be/PG4UAV1aq5s"},
+   {t:"سورة الشمس", url:"https://youtu.be/BANtI1hotfk"},
+   {t:"سورة الليل", url:"https://youtu.be/TrtAdqOrr3w"},
+   {t:"سورة الضحى", url:"https://youtu.be/rc0_lAamtLM"},
+   {t:"سورة الشرح", url:"https://youtu.be/HHn6ZApenlc"},
+   {t:"سورة التين", url:"https://youtu.be/c1X_JJYSeNI"},
+   {t:"سورة العلق", url:"https://youtu.be/505VjC7ukH4"},
+   {t:"سورة القدر", url:"https://youtu.be/LB6qONhykB8"},
+   {t:"سورة البينة", url:"https://youtu.be/x6b91XWQico"},
+   {t:"سورة الزلزلة", url:"https://youtu.be/ZpEu-hocnu0"},
+   {t:"سورة العاديات", url:"https://youtu.be/gu3zQAnUx30"},
+   {t:"سورة القارعة", url:"https://youtu.be/mKo7D4ehsbw"},
+   {t:"سورة التكاثر", url:"https://youtu.be/lXV95-pj4HQ"},
+   {t:"سورة العصر", url:"https://youtu.be/VbZWCS7Z2ls"},
+   {t:"سورة الهمزة", url:"https://youtu.be/jpwBZtU-vBo"},
+   {t:"سورة الفيل", url:"https://youtu.be/VLanzHIuADA"},
+   {t:"سورة قريش", url:"https://youtu.be/4WoaXzqsPRA"},
+   {t:"سورة الماعون", url:"https://youtu.be/UfslXhQRPLI"},
+   {t:"سورة الكوثر", url:"https://youtu.be/UTmm2LNhdmY"},
+   {t:"سورة النصر", url:"https://youtu.be/jboGU-z8rcQ"},
+   {t:"سورة المسد", url:"https://youtu.be/_z8FzYCU1FM"},
+   {t:"سورة الكافرون", url:"https://youtu.be/ckISDCZhf94"},
+   {t:"سورة الإخلاص (نسخة معدلة)", url:"https://youtu.be/_b298t5yXsE"},
+   {t:"سورة الإخلاص", url:"https://youtu.be/8oYTMgT_zDo"},
+   {t:"سورة الفلق", url:"https://youtu.be/dvpLwScI8Jk"},
+   {t:"سورة الناس (نسخة معدلة)", url:"https://youtu.be/oIHMgZwrKZ4"},
+   {t:"سورة الناس", url:"https://youtu.be/icNs3ncVg-0"}]},
+ {id:"hadith", cat:"حديث", name:"الأربعون النووية للأطفال", desc:"شرح الأحاديث للنشء. قناة سراج الهدى (19 مقطعاً)",
+  cover:"kt4Lt_oU34k", lessons:[
+   {t:"الحديث الأول", url:"https://youtu.be/kt4Lt_oU34k"},
+   {t:"الحديث الثاني", url:"https://youtu.be/1kKcZUEYseA"},
+   {t:"ماذا تعلمت من الحديث الثاني", url:"https://youtu.be/F4E5YhgaGuA"},
+   {t:"الحديث الثالث", url:"https://youtu.be/nYuWnLJ_KsI"},
+   {t:"الحديث الرابع", url:"https://youtu.be/mz7W6GQFScI"},
+   {t:"الحديث الخامس", url:"https://youtu.be/0xDV2emhLE0"},
+   {t:"الحديث السادس", url:"https://youtu.be/V1Laalwamgk"},
+   {t:"الحديث السابع", url:"https://youtu.be/RrFzEmF6gnI"},
+   {t:"الحديث الثامن", url:"https://youtu.be/2fx7NA34fBo"},
+   {t:"الحديث التاسع", url:"https://youtu.be/4JjQA81_6gI"},
+   {t:"الحديث العاشر", url:"https://youtu.be/yYizJVkmm0Y"},
+   {t:"الحديث الحادي عشر", url:"https://youtu.be/opo-gncw8bw"},
+   {t:"الحديث الثاني عشر", url:"https://youtu.be/mvY37pH--jU"},
+   {t:"الحديث الثالث عشر", url:"https://youtu.be/cHKIdubogLI"},
+   {t:"الحديث الرابع عشر (1)", url:"https://youtu.be/1sFF7Fu_-Pc"},
+   {t:"الحديث الرابع عشر (2)", url:"https://youtu.be/ky8xbDy88i4"},
+   {t:"الحديث الخامس عشر", url:"https://youtu.be/63NX_Edw9go"},
+   {t:"الحديث السادس عشر", url:"https://youtu.be/x4Q0YnQqZTg"},
+   {t:"الحديث السابع عشر", url:"https://youtu.be/xu_iBVCwfz8"}]},
+ {id:"fiqh", cat:"فقه", name:"الوضوء والصلاة خطوة خطوة", desc:"تعلّم الوضوء وصلوات اليوم. قناة يمان للأطفال (7 دروس)",
+  cover:"tf2RYcIQato", lessons:[
+   {t:"كيفية الوضوء", url:"https://youtu.be/HtL9F2ZLaVQ"},
+   {t:"تعليم الوضوء للأطفال", url:"https://youtu.be/KVmEzJBUvnQ"},
+   {t:"الوضوء وصلاة الفجر", url:"https://youtu.be/wo_M3Qrt2_w"},
+   {t:"صلاة الفجر", url:"https://youtu.be/tf2RYcIQato"},
+   {t:"صلاة الظهر والعصر", url:"https://youtu.be/fsCqihB26sQ"},
+   {t:"صلاة المغرب", url:"https://youtu.be/XxQq9GSFhGo"},
+   {t:"صلاة العشاء", url:"https://youtu.be/sB0vraeb2a8"}]},
+ {id:"akhlaq", cat:"أخلاق", name:"سلوكيات المسلم الصغير", desc:"احترام الكبير وآداب الحديث وغيرها. قناة Cartoonile (10 مقاطع)",
+  cover:"9RB8y_kjYg8", lessons:[
+   {t:"احترام الكبير", url:"https://youtu.be/9RB8y_kjYg8"},
+   {t:"آداب الحديث", url:"https://youtu.be/imuKoGpJYww"},
+   {t:"آداب الزيارة", url:"https://youtu.be/SVO22jVyoNo"},
+   {t:"الإسعافات الأولية", url:"https://youtu.be/7TmXX3kUbqE"},
+   {t:"الكذب", url:"https://youtu.be/lx2-hwXzQGQ"},
+   {t:"الكلمة الطيبة", url:"https://youtu.be/Ro2bCI2f3nM"},
+   {t:"الكهرباء", url:"https://youtu.be/u3R7pNSb7N4"},
+   {t:"الممتلكات العامة", url:"https://youtu.be/y9oB9Kb7y2A"},
+   {t:"النصيحة", url:"https://youtu.be/FErMPRsK9CY"},
+   {t:"ترشيد المياه", url:"https://youtu.be/Suskqt-kwkU"}]}
+];
+const videoId = url => (url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
+const preview = false;
+const thumb = s => {
+  const v = s.cover || s.lessons.map(l => videoId(l.url)).find(Boolean);
+  return `<div class="video">${v && !preview ? `<img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="">` : "صورة المقطع"}</div>`;
+};
+const pic = v => `<div class="pic">${v && !preview ? `<img loading="lazy" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : "صورة المقطع"}</div>`;
+const by = {allah:"قصص عمو حكيم", qisas:"قصص عمو حكيم", usool:"حسن الحسيني", seerah:"د. رشا رشاد", quran:"أطفالنا", hadith:"سراج الهدى", fiqh:"يمان للأطفال", akhlaq:"Cartoonile"};
+const player = l => {
+  const v = videoId(l.url);
+  const list = (l.url.match(/[?&]list=([\w-]+)/) || [])[1];
+  const src = v ? v : list ? "videoseries?list=" + list : "";
+  if (!src) return `<div class="video">أضف رابط يوتيوب لهذا الدرس</div>`;
+  if (preview) return `<div class="video"><a href="${l.url}">شاهد الدرس في يوتيوب</a></div>`;
+  return `<div class="video"><iframe src="https://www.youtube.com/embed/${src}" allowfullscreen></iframe></div>`;
+};
+let cat = "الكل";
+let done = {};
+try { done = JSON.parse(localStorage.getItem("done2")) || {}; } catch(e) {}
+const app = document.getElementById("app");
+const count = s => s.lessons.filter((_,i) => done[s.id+"-"+i]).length;
+const progress = s => `<div class="bar"><i style="width:${count(s)/s.lessons.length*100}%"></i></div><small class="muted">${count(s)} من ${s.lessons.length}</small>`;
+
+function save(){ try { localStorage.setItem("done2", JSON.stringify(done)); } catch(e) {} }
+function render(keep){
+  const [id, n] = location.hash.slice(1).split("-");
+  const s = series.find(x => x.id === id);
+  if (!s) {
+    const cats = ["الكل", ...new Set(series.map(x => x.cat))];
+    app.innerHTML = `<h1>🌙 سلاسل للأطفال</h1><p class="muted">تعلّم دينك يا بطل، خطوة بخطوة</p>` +
+      cats.map(c => `<button data-c="${c}" class="${c === cat ? "on" : ""}">${c}</button>`).join("") +
+      `<div class="grid">` + series.filter(x => cat === "الكل" || x.cat === cat).map(x =>
+      `<a class="card item" href="#${x.id}">${pic(x.cover)}<div><h2>${x.name}</h2><small class="muted">${x.cat} · إعداد ${by[x.id] || ""}</small><br><span class="chip">العربية</span><span class="chip">▶ ${x.lessons.length} ${x.lessons.length > 10 ? "درساً" : "دروس"}</span>${progress(x)}</div></a>`).join("") + `</div>`;
+    app.querySelectorAll("button").forEach(b => b.onclick = () => { cat = b.dataset.c; render(); });
+  } else if (n === undefined) {
+    app.innerHTML = `<a href="#home">→ الرئيسية</a>${thumb(s)}<h1>${s.name}</h1><p>${s.desc}</p>${progress(s)}<br><br>` +
+      s.lessons.map((l,i) => `<div class="row"><input type="checkbox" data-i="${i}" aria-label="أنهيت ${l.t}" ${done[s.id+"-"+i] ? "checked" : ""}><a class="card item" href="#${s.id}-${i}">${pic(videoId(l.url))}<div>${i+1}. ${l.t}</div></a></div>`).join("");
+    app.querySelectorAll("input").forEach(c => c.onchange = () => {
+      done[s.id+"-"+c.dataset.i] = c.checked;
+      save(); render(true);
+    });
+  } else {
+    const i = +n, l = s.lessons[i];
+    if (!l) { location.hash = s.id; return; }
+    app.innerHTML = `<a href="#${s.id}">→ ${s.name}</a><h1>${l.t}</h1>
+      ${player(l)}
+      <button id="seen">${done[s.id+"-"+i] ? "✅ أنهيت الدرس" : "أنهيت الدرس"}</button><br>
+      ${i+1 < s.lessons.length ? `<a href="#${s.id}-${i+1}">الدرس التالي ←</a>` : ""}`;
+    document.getElementById("seen").onclick = e => {
+      done[s.id+"-"+i] = true;
+      save();
+      e.target.textContent = "✅ أنهيت الدرس";
+    };
+  }
+  if (keep !== true) scrollTo(0,0);
+}
+addEventListener("hashchange", () => render());
+render();
+</script>
+</body>
+</html>

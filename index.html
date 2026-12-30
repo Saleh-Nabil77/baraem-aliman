@@ -116,6 +116,21 @@ main:has(.grid){max-width:1180px}
 @keyframes wave{to{transform:translateX(-50%)}}
 @keyframes askGlow{0%,100%{box-shadow:0 0 0 4px rgba(226,176,74,.16),0 0 18px -6px rgba(226,176,74,.6)}50%{box-shadow:0 0 0 6px rgba(226,176,74,.3),0 0 32px -2px rgba(226,176,74,.9)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.panel .wait{opacity:1}}
+/* ===== الألعاب ===== */
+.quiz{text-align:center}
+.quiz .q{font-size:1.45rem;font-weight:800;margin:6px 0 14px}
+.opt{display:block;width:100%;margin:10px 0;padding:14px;font-size:1.15rem;font-weight:700;background:#fffdf7;border:2px solid #d9c58f;border-radius:16px}
+.opt.ok{background:#4ebe78;border-color:#2f9c5a;color:#fff}
+.opt.no{background:#ffe1de;border-color:#d9564a;animation:shake .4s}
+.opt:disabled{cursor:default}
+.sprout{width:120px;height:110px;overflow:visible}
+.sprout g{transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:60px 90px}
+.sprout g.hid{transform:scale(0)}
+.stars{font-size:2.4rem;color:var(--gold)}
+.play{display:inline-block;background:linear-gradient(var(--gold2),var(--gold));color:#0a1a3f;font-weight:800;border-radius:999px;padding:8px 20px;margin:8px 0}
+.panel .card.game{display:block;text-align:center}
+.src{display:block;margin-top:14px;font-size:13px;text-decoration:underline}
+@keyframes shake{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
 </style>
 </head>
 <body>
@@ -562,7 +577,7 @@ function drawCover(el){
 }
 function showBooks(){
   app.querySelector(".grid").outerHTML = `<p class="muted">الكتب من مكتبة دار الإسلام المجانية، وتفتح في موقعهم للقراءة والتحميل.</p><div class="grid books">` + books.map((b,i) =>
-    `<div class="card book"><div class="cover c${i%6}" data-book="${b.id}"><span>${b.name}</span></div><h2>${b.name}</h2><small class="muted">${b.by}</small><br><span class="chip">${b.topic}</span><br>
+    `<div class="card book"><div class="cover c${i%6}" data-book="${b.id}"><span>${b.name}</span></div><h2>${b.name}</h2><small class="muted">${b.by}</small><br><span class="chip">${b.topic}</span><br>${playLink("book-"+b.id)}
      <a class="read" href="https://islamhouse.com/ar/books/${b.id}/" target="_blank" rel="noopener">📖 اقرأ الكتاب</a>
      <label><input type="checkbox" data-read="${b.id}" ${done["book-"+b.id] ? "checked" : ""}> قرأته</label></div>`).join("") + `</div>`;
   app.querySelectorAll("[data-read]").forEach(c => c.onchange = () => { done["book-"+c.dataset.read] = c.checked; save(); });
@@ -605,16 +620,91 @@ function reveal(){
 const topBtn = document.body.appendChild(Object.assign(document.createElement("button"), {className:"top", textContent:"↑", ariaLabel:"العودة إلى أعلى الصفحة"}));
 topBtn.onclick = () => scrollTo({top:0, behavior:"smooth"});
 addEventListener("scroll", () => topBtn.classList.toggle("show", scrollY > 600), {passive:true});
+// ===== الألعاب =====
+// في كل سؤال: الخيار الأول هو الصحيح، ويُخلط عند العرض
+const quizzes = {
+  nataallam: {name:"هيا بنا نتعلم", icon:"📚", from:"من كتاب «هيا بنا نتعلم»", url:"https://islamhouse.com/ar/books/2831761/", q:[
+    ["مَنْ ربك؟","الله","الشمس","القمر"],
+    ["ما دينك؟","الإسلام","لا أعرف","ليس لي دين"],
+    ["مَنْ نبيك؟","محمد ﷺ","موسى عليه السلام","عيسى عليه السلام"],
+    ["مَنْ خلق الناس؟","الله","الناس خلقوا أنفسهم","لم يخلقهم أحد"],
+    ["مَنْ خلق الشمس والقمر؟","الله","الإنسان","السحاب"]]},
+  usool: {name:"الأصول الثلاثة", icon:"🕌", from:"من متن «الأصول الثلاثة»", url:"#usool", q:[
+    ["كم عدد الأصول التي يجب أن نعرفها؟","ثلاثة","خمسة","سبعة"],
+    ["ما الأصول الثلاثة؟","معرفة الرب والدين والنبي","الأكل والشرب والنوم","القراءة والكتابة والحساب"],
+    ["بماذا عرفتَ ربك؟","بآياته ومخلوقاته","بالأحلام","بالألعاب"],
+    ["أيٌّ من هذه من آيات الله؟","الليل والنهار","السيارة","الكرسي"],
+    ["مراتب الدين هي: الإسلام والإيمان و…","الإحسان","النسيان","الكسلان"]]},
+  wudu: {name:"رتّب الوضوء", icon:"💧", from:"من غسل الوجه إلى الرجلين: فتوى الشيخ ابن باز", url:"https://binbaz.org.sa/fatwas/3663/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D9%84%D8%A7-%D9%8A%D8%B9%D9%85%D9%84-%D8%A8%D8%A7%D9%84%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8-%D8%A7%D8%AB%D9%86%D8%A7%D8%A1-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1",
+    order:["أقول: بسم الله","أغسل كفّيّ","أتمضمض وأستنشق","أغسل وجهي","أغسل يديّ إلى المرفقين","أمسح رأسي وأذنيّ","أغسل رجليّ إلى الكعبين"]}
+};
+const quizFor = {usool:"usool", fiqh:"wudu", "book-2831761":"nataallam"};
+const playLink = k => quizFor[k] ? `<a class="play" href="#play-${quizFor[k]}">🎮 اختبر نفسك</a>` : "";
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p,q) => p[0]-q[0]).map(x => x[1]);
+const starText = n => "★".repeat(n) + "☆".repeat(3-n);
+const sprout = () => `<svg class="sprout" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="96" rx="34" ry="8" fill="#8a5a2b"/>` +
+  [`<path d="M60 92V30" stroke="#34a060" stroke-width="6" stroke-linecap="round"/>`,
+   `<path d="M60 70C40 72 26 62 24 48C42 46 56 54 60 70Z" fill="#34a060"/>`,
+   `<path d="M60 58C80 60 94 50 96 36C78 34 64 42 60 58Z" fill="#4ebe78"/>`,
+   `<path d="M60 36C48 28 48 14 60 4C72 14 72 28 60 36Z" fill="#4ebe78"/>`].map(p => `<g class="hid">${p}</g>`).join("") + `</svg>`;
+const grow = (got, all) => app.querySelectorAll(".sprout g").forEach((g,i) => g.classList.toggle("hid", got/all <= i/4));
+function shell(title, body){
+  app.innerHTML = `<a href="#play">→ الألعاب</a><section class="panel quiz"><h2><b>❖</b>${title}<b>❖</b></h2>${body}</section>`;
+}
+function finish(id, z, mistakes){
+  const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+  done["quiz-"+id] = Math.max(stars, done["quiz-"+id] || 0); save();
+  shell(z.name, `${sprout()}<p class="q">أحسنت يا بطل!</p><div class="stars">${starText(stars)}</div>
+    <button class="opt" id="again">العب مرة ثانية</button><a class="play" href="#play">لعبة أخرى</a>
+    <a class="src" href="${z.url}">${z.from}</a>`);
+  grow(1,1);
+  document.getElementById("again").onclick = () => playQuiz(id);
+}
+function playQuiz(id){
+  const z = quizzes[id];
+  let step = 0, mistakes = 0, missed = false;
+  const here = location.hash;
+  const next = () => setTimeout(() => { if (location.hash === here) (step >= (z.order || z.q).length ? finish(id,z,mistakes) : draw()); }, 700);
+  function draw(){
+    const q = z.q && z.q[step];
+    shell(z.name, `${sprout()}<p class="q">${q ? q[0] : "اضغط خطوات الوضوء بالترتيب"}</p>` +
+      shuffle(q ? q.slice(1) : z.order).map(o => `<button class="opt">${o}</button>`).join("") +
+      `<small class="muted">${q ? "سؤال " + (step+1) + " من " + z.q.length : ""}</small><a class="src" href="${z.url}">${z.from}</a>`);
+    grow(step, (z.order || z.q).length);
+    missed = false;
+    app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
+      const want = q ? q[1] : z.order[step];
+      if (b.textContent !== want) {
+        if (!missed) mistakes++;
+        missed = true; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
+        return;
+      }
+      b.classList.add("ok"); b.disabled = true; step++; missed = false;
+      grow(step, (z.order || z.q).length);
+      if (q) { app.querySelectorAll("button.opt").forEach(x => x.disabled = true); return next(); }
+      b.textContent = step + ". " + want;
+      if (step >= z.order.length) next();
+    });
+  }
+  draw();
+}
+function renderPlay(id){
+  if (quizzes[id]) return playQuiz(id);
+  app.innerHTML = `<a href="#home">→ الرئيسية</a><section class="panel"><h2><b>❖</b>ألعاب البراعم<b>❖</b></h2><p class="muted" style="text-align:center">نسخة تجريبية، والأسئلة قيد المراجعة</p><div class="grid">` +
+    Object.entries(quizzes).map(([k,z]) => `<a class="card game" href="#play-${k}"><div style="font-size:3rem">${z.icon}</div><h2>${z.name}</h2><div class="stars">${starText(done["quiz-"+k] || 0)}</div></a>`).join("") + `</div></section>`;
+}
 function render(keep){
   const [id, n] = location.hash.slice(1).split("-");
   const s = series.find(x => x.id === id);
-  if (!s) {
-    const cats = ["الكل", "📚 الكتب", ...new Set(series.map(x => x.cat))];
+  if (id === "play") renderPlay(n);
+  else if (!s) {
+    const cats = ["الكل", "📚 الكتب", "🎮 الألعاب", ...new Set(series.map(x => x.cat))];
     app.innerHTML = hero() + ticker() + `<section class="panel"><h2><b>❖</b>مكتبة البراعم<b>❖</b></h2><div class="cats">` +
       cats.map(c => `<button data-c="${c}" class="${c === cat ? "on" : ""}">${c}</button>`).join("") +
       `</div><div class="grid">` + series.filter(x => cat === "الكل" || x.cat === cat).map(x =>
       `<a class="card item" href="#${x.id}">${pic(x.cover).replace("mqdefault","hqdefault")}<div><h2>${x.name}</h2><small class="muted">${x.cat} · ${x.list ? "قناة " + x.by.replace(/^قناة /,"") : "إعداد " + (by[x.id] || "")}</small><br><span class="chip">العربية</span><span class="chip">▶ ${total(x)} ${total(x) > 10 ? "درساً" : "دروس"}</span>${progress(x)}</div></a>`).join("") + `</div></section>`;
     app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+      if (b.dataset.c === "🎮 الألعاب") return void (location.hash = "play");
       cat = b.dataset.c; document.body.classList.add("still"); render(true);
       app.querySelector(".panel").scrollIntoView();
     });
@@ -637,7 +727,7 @@ function render(keep){
     });
     return;
   } else if (n === undefined) {
-    app.innerHTML = `<a href="#home">→ الرئيسية</a>${thumb(s)}<h1>${s.name}</h1><p>${s.desc || s.cat + " · قناة " + s.by.replace(/^قناة /,"")}</p>${progress(s)}<br><br>` +
+    app.innerHTML = `<a href="#home">→ الرئيسية</a>${thumb(s)}<h1>${s.name}</h1><p>${s.desc || s.cat + " · قناة " + s.by.replace(/^قناة /,"")}</p>${progress(s)}<br>${playLink(s.id)}<br>` +
       s.lessons.map((l,i) => `<div class="row"><input type="checkbox" data-i="${i}" aria-label="أنهيت ${l.t}" ${done[key(s,i)] ? "checked" : ""}><a class="card item" href="#${s.id}-${i}">${pic(videoId(l.url))}<div>${i+1}. ${l.t}</div></a></div>`).join("");
     app.querySelectorAll("input").forEach(c => c.onchange = () => {
       done[key(s,c.dataset.i)] = c.checked;

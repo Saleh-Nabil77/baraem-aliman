@@ -186,6 +186,8 @@ body,button,input{font-family:Baloo,system-ui,Tahoma,sans-serif}
 .gcard{padding-top:8px}
 .gcard .scene{display:block;width:100%;max-width:260px;aspect-ratio:3/2;margin:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.22));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .gcard:hover .scene,.gcard:active .scene{transform:scale(1.08) rotate(-2deg)}
+.mem.four{grid-template-columns:repeat(4,1fr);gap:7px}
+.mem.four .tile{font-size:.75rem;padding:2px}.mem.four .tile i .em{width:40px;height:40px}
 </style>
 </head>
 <body>
@@ -704,14 +706,16 @@ const quizzes = {
     ["مَنْ نبيك؟","محمد ﷺ","موسى عليه السلام","عيسى عليه السلام"],
     ["مَنْ خلق الناس؟","الله","الناس خلقوا أنفسهم","لم يخلقهم أحد"],
     ["مَنْ خلق الشمس والقمر؟","الله","الإنسان","السحاب"],
-    ["مَنْ خلقك؟","الله","أنا خلقت نفسي","لا أحد"],["مَنْ يرزقنا؟","الله","السوق","لا أحد"],["مَنْ نعبد؟","الله وحده","الشمس","الأصنام"],["ما كتابك؟","القرآن","المجلة","القصة"],["أين قبلتك؟","الكعبة","البحر","السوق"]]},
+    ["مَنْ خلقك؟","الله","أنا خلقت نفسي","لا أحد"],["مَنْ يرزقنا؟","الله","السوق","لا أحد"],["مَنْ نعبد؟","الله وحده","الشمس","الأصنام"],["ما كتابك؟","القرآن","المجلة","القصة"],["أين قبلتك؟","الكعبة","البحر","السوق"],
+    ["مَنْ أنزل المطر؟","الله","الإنسان","البحر"],["من نشكر على كل النعم؟","الله","المتجر","لا أحد"],["كم مرة نصلي في اليوم؟","خمس مرات","مرة واحدة","لا نصلي"],["ماذا أقول قبل أن آكل؟","بسم الله","مع السلامة","لا أقول شيئاً"],["من أرسل الرسل؟","الله","الملوك","التجار"]]},
   usool: {name:"الأصول الثلاثة", icon:"🕌", a:"#c9972f", b:"#8a6414", n:5, from:"من متن «الأصول الثلاثة»", url:"#usool", q:[
     ["كم عدد الأصول التي يجب أن نعرفها؟","ثلاثة","خمسة","سبعة"],
     ["ما الأصول الثلاثة؟","معرفة الرب والدين والنبي","الأكل والشرب والنوم","القراءة والكتابة والحساب"],
     ["بماذا عرفتَ ربك؟","بآياته ومخلوقاته","بالأحلام","بالألعاب"],
     ["أيٌّ من هذه من آيات الله؟","الليل والنهار","السيارة","الكرسي"],
     ["مراتب الدين هي: الإسلام والإيمان و…","الإحسان","النسيان","الكسلان"],
-    ["كم عدد أركان الإسلام؟","خمسة","ثلاثة","سبعة"],["كم عدد أركان الإيمان؟","ستة","أربعة","تسعة"],["من نبينا؟","محمد ﷺ","موسى عليه السلام","عيسى عليه السلام"],["ما دينك؟","الإسلام","لا أعرف","ليس لي دين"],["من ربك؟","الله","القمر","الشمس"],["من مخلوقات الله:","السماوات والأرض","لا شيء","ما صنعه النجار فقط"]]},
+    ["كم عدد أركان الإسلام؟","خمسة","ثلاثة","سبعة"],["كم عدد أركان الإيمان؟","ستة","أربعة","تسعة"],["من نبينا؟","محمد ﷺ","موسى عليه السلام","عيسى عليه السلام"],["ما دينك؟","الإسلام","لا أعرف","ليس لي دين"],["من ربك؟","الله","القمر","الشمس"],["من مخلوقات الله:","السماوات والأرض","لا شيء","ما صنعه النجار فقط"],
+    ["ما معنى الإسلام؟","الاستسلام لله بالتوحيد","أن أفعل ما أشاء","أن ألعب طوال اليوم"],["ما أعلى مراتب الدين؟","الإحسان","الإسلام","النسيان"],["ما أعظم ما أمر الله به؟","التوحيد","اللعب","النوم"],["ما أعظم ما نهى الله عنه؟","الشرك","الرياضة","القراءة"],["كم كان عمر النبي ﷺ حين توفي؟","ثلاث وستون سنة","ثلاثون سنة","مئة سنة"],["ما اسم جد النبي ﷺ؟","عبد المطلب","أبو جهل","أبو لهب"],["من أي قبيلة نبينا ﷺ؟","قريش","الفرس","الروم"]]},
   challenge: {name:"تحدي المعلومات", icon:"🏆", a:"#e0559e", b:"#7a2a8a", n:7, q:[["كم عدد أركان الإسلام؟","خمسة","ثلاثة","سبعة"],["كم عدد أركان الإيمان؟","ستة","خمسة","أربعة"],["كم صلاة فرضها الله في اليوم والليلة؟","خمس","ثلاث","سبع"],["كم ركعة في صلاة الفجر؟","ركعتان","ثلاث ركعات","أربع ركعات"],["كم ركعة في صلاة المغرب؟","ثلاث ركعات","ركعتان","أربع ركعات"],["كم ركعة في صلاة العشاء؟","أربع ركعات","ركعتان","ثلاث ركعات"],["ما قبلة المسلمين؟","الكعبة","الشمس","الجبل"],["في أي شهر نصوم؟","رمضان","محرم","رجب"],["ما الليلة التي هي خير من ألف شهر؟","ليلة القدر","ليلة العيد","ليلة الجمعة"],["ما كتاب المسلمين؟","القرآن الكريم","التوراة","الإنجيل"],["كم عدد سور القرآن؟","114","100","30"],["ما أول سورة في المصحف؟","الفاتحة","الناس","البقرة"],["ما أطول سورة في القرآن؟","البقرة","الكوثر","الفاتحة"],["ما أقصر سورة في القرآن؟","الكوثر","البقرة","يس"],["أي سورة تعدل ثلث القرآن؟","الإخلاص","الفيل","المسد"],["من الملَك الذي ينزل بالوحي؟","جبريل","ميكائيل","إسرافيل"],["أين وُلد النبي ﷺ؟","مكة","المدينة","القدس"],["إلى أين هاجر النبي ﷺ؟","المدينة","الطائف","الشام"],["ما اسم أم النبي ﷺ؟","آمنة","خديجة","فاطمة"],["ما اسم أبي النبي ﷺ؟","عبد الله","أبو طالب","العباس"],["من أول زوجات النبي ﷺ؟","خديجة رضي الله عنها","عائشة رضي الله عنها","حفصة رضي الله عنها"],["من أول من آمن من الرجال؟","أبو بكر","أبو جهل","أبو لهب"],["من هو أبو البشر؟","آدم عليه السلام","نوح عليه السلام","إبراهيم عليه السلام"],["من النبي الذي صنع السفينة؟","نوح عليه السلام","عيسى عليه السلام","يوسف عليه السلام"],["من النبي الذي التقمه الحوت؟","يونس عليه السلام","صالح عليه السلام","هود عليه السلام"],["من النبي الذي كلّمه الله تكليماً؟","موسى عليه السلام","لوط عليه السلام","أيوب عليه السلام"],["من جعل الله النار عليه برداً وسلاماً؟","إبراهيم عليه السلام","يحيى عليه السلام","زكريا عليه السلام"],["من النبي الذي أُلقي في البئر؟","يوسف عليه السلام","إسماعيل عليه السلام","هارون عليه السلام"],["من النبي الذي ألان الله له الحديد؟","داود عليه السلام","شعيب عليه السلام","إسحاق عليه السلام"],["من النبي الذي علّمه الله منطق الطير؟","سليمان عليه السلام","إلياس عليه السلام","آدم عليه السلام"],["من النبي الذي يُضرب به المثل في الصبر على المرض؟","أيوب عليه السلام","يعقوب عليه السلام","نوح عليه السلام"],["ماذا أقول قبل الأكل؟","بسم الله","سبحان الله","مع السلامة"],["ماذا أقول بعد الأكل؟","الحمد لله","بسم الله","لا إله إلا الله"],["ماذا أقول إذا عطستُ؟","الحمد لله","يرحمك الله","الله أكبر"],["ماذا أقول لمن عطس وحمد الله؟","يرحمك الله","شكراً","بارك الله"],["كيف أرد السلام؟","وعليكم السلام","أهلاً","صباح الخير"],["ماذا أقول عند المصيبة؟","إنا لله وإنا إليه راجعون","الله أكبر","سبحان الله"],["إذا أعجبني شيء أقول:","ما شاء الله","أعوذ بالله","أستغفر الله"],["إذا وعدتُ بشيء غداً أقول:","إن شاء الله","ما شاء الله","الحمد لله"],["ما عيدا المسلمين؟","الفطر والأضحى","المولد والنيروز","رأس السنة والأم"],["في أي شهر يكون الحج؟","ذو الحجة","صفر","شعبان"],["ماذا أفعل قبل الصلاة؟","أتوضأ","ألعب","أنام"]]},
   memory: {name:"ذاكرة البراعم", icon:"🧠", a:"#7b4fd6", b:"#4a2c9c", cards:[["🕌","المسجد"],["📖","القرآن"],["🕋","الكعبة"],["🌙","رمضان"],["💧","الوضوء"],["🌴","التمر"],["⭐","النجمة"],["📿","المسبحة"],["🏮","الفانوس"],["🍯","العسل"],["🐫","الجمل"],["🌧️","المطر"],["🌳","الشجرة"],["🥛","اللبن"],["🌍","الأرض"],["⛰️","الجبل"]]},
   balloons: {name:"فرقع البالونات", icon:"🎈", a:"#ff7a8a", b:"#c93a64", rounds:[["فرقع أركان الإسلام",["الشهادتان","الصلاة","الزكاة","صوم رمضان","الحج"],["اللعب","النوم","السباحة","الرسم"]],["فرقع أركان الإيمان",["الإيمان بالله","الملائكة","الكتب","الرسل","اليوم الآخر","القدر"],["النجوم","الأشجار","البحار"]],["فرقع أسماء الأنبياء",["آدم","نوح","إبراهيم","موسى","عيسى","محمد ﷺ"],["فرعون","قارون","هامان"]],["فرقع الصلوات المفروضة",["الفجر","الظهر","العصر","المغرب","العشاء"],["الضحى","العيد","التراويح"]],["فرقع الأشهر الهجرية",["محرم","صفر","رمضان","شوال","رجب"],["يناير","مارس","يوليو"]],["فرقع أسماء السور",["الإخلاص","الفلق","الناس","الكوثر","الفيل"],["المطبخ","المدرسة","الحديقة"]],["فرقع أسماء الله الحسنى",["الرحمن","الرحيم","الملك","السلام","الكريم"],["القمر","الجبل","البحر"]],["فرقع الخلفاء الراشدين",["أبو بكر","عمر","عثمان","علي"],["فرعون","أبو لهب","أبو جهل"]],["فرقع الأخلاق الحسنة",["الصدق","الأمانة","الرحمة","التعاون","الصبر"],["الكذب","الغش","الكِبر","الحسد"]],["فرقع الكلمات الطيبة",["شكراً","جزاك الله خيراً","السلام عليكم","من فضلك"],["اسكت","ابتعد","لا أحبك"]],["فرقع ما خلقه الله",["الشمس","القمر","البحر","الجبل","المطر"],["السيارة","الكرسي","الهاتف"]],["فرقع الأذكار",["سبحان الله","الحمد لله","الله أكبر","لا إله إلا الله","أستغفر الله"],["مع السلامة","إلى اللقاء"]]]},
@@ -758,101 +762,112 @@ function pick(key, arr, n){
 }
 // ينهي اللعبة بعد لحظة، إلا إذا خرج اللاعب من الصفحة
 function later(fn, ms){ const here = location.hash; setTimeout(() => { if (location.hash === here) fn(); }, ms); }
-const playMemory = (id, z) => {
-  const cards = pick(id, z.cards, 6);
-  shell(z.name, `<p class="q">ابحث عن الصورتين المتشابهتين</p><div class="mem">` +
-    shuffle([...cards, ...cards]).map(([i,t]) => `<button class="tile" data-k="${t}" aria-label="بطاقة مقلوبة"><span><i>${pretty(i)}</i>${t}</span></button>`).join("") + `</div>`);
-  let open = [], found = 0, mistakes = 0;
-  app.querySelectorAll(".tile").forEach(b => b.onclick = () => {
-    if (open.length === 2 || b.classList.contains("up")) return;
-    b.classList.add("up"); b.setAttribute("aria-label", b.dataset.k); open.push(b);
-    if (open.length < 2) return;
-    const [x,y] = open;
-    if (x.dataset.k === y.dataset.k) {
-      x.classList.add("ok"); y.classList.add("ok"); open = [];
-      if (++found === cards.length) later(() => finish(id, z, Math.max(0, mistakes - 5)), 700);
-    } else { mistakes++; later(() => { open.forEach(c => { c.classList.remove("up"); c.setAttribute("aria-label","بطاقة مقلوبة"); }); open = []; }, 900); }
-  });
-};
-const playSort = (id, z) => {
-  const items = shuffle([...pick(id+1, z.items.filter(x => x[2]), 4), ...pick(id+0, z.items.filter(x => !x[2]), 4)]); let n = 0, mistakes = 0, missed = false;
-  const draw = () => {
-    const [i,t,good] = items[n];
-    shell(z.name, `<p class="q">ضعها في السلة الصحيحة</p><div class="thing"><i>${pretty(i)}</i>${t}</div>
-      <div class="baskets"><button data-v="1"><i>${pretty("🧺")}</i>خلق حسن</button><button data-v="0"><i>${pretty("🗑️")}</i>خلق سيئ</button></div><small class="muted">${n+1} من ${items.length}</small>`);
-    app.querySelectorAll(".baskets button").forEach(b => b.onclick = () => {
-      if (+b.dataset.v !== good) { if (!missed) mistakes++; missed = true; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
-      missed = false; ++n < items.length ? draw() : finish(id, z, mistakes);
+// كل لعبة مكوّنة من عدة مراحل، وبين كل مرحلة وأخرى احتفال صغير
+function playQuiz(id){
+  const z = quizzes[id], game = {mistakes:0};
+  const stages = z.cards ? memoryStages(id, z) : z.items ? sortStages(id, z) : z.rounds ? balloonStages(id, z)
+    : z.seqs ? pick(id, z.seqs, 4).map(([p, o]) => orderStage(z, p, o)) : z.order ? wuduStages(id, z) : quizStages(id, z);
+  let n = 0;
+  const run = () => {
+    const label = `<p class="muted">المرحلة ${n+1} من ${stages.length}</p>`;
+    stages[n](game, label, () => {
+      if (++n === stages.length) return finish(id, z, Math.max(0, game.mistakes - (z.cards ? 12 : 1)));
+      shell(z.name, `${sprout()}<p class="q">أحسنت! أنهيت المرحلة ${n} من ${stages.length}</p><button class="opt" id="next">المرحلة التالية ⬅️</button>`);
+      grow(n, stages.length);
+      document.getElementById("next").onclick = run;
     });
   };
-  draw();
-};
-const playBalloons = (id, z) => {
-  let r = 0, mistakes = 0;
-  const rounds = pick(id, z.rounds, 3);
+  run();
+}
+const wrong = (b, game) => { game.mistakes++; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); };
+function questionStage(z, qs){
+  return (game, label, done) => {
+    let step = 0;
+    const draw = () => {
+      const q = qs[step];
+      shell(z.name, label + `${sprout()}<p class="q">${q[0]}</p>` +
+        shuffle(q.slice(1)).map(o => `<button class="opt" data-v="${o}">${o}</button>`).join("") +
+        `<small class="muted">سؤال ${step+1} من ${qs.length}</small>${srcLink(z)}`);
+      grow(step, qs.length);
+      app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
+        if (b.dataset.v !== q[1]) return wrong(b, game);
+        b.classList.add("ok"); grow(++step, qs.length);
+        app.querySelectorAll("button.opt").forEach(x => x.disabled = true);
+        later(() => step >= qs.length ? done() : draw(), 700);
+      });
+    };
+    draw();
+  };
+}
+function quizStages(id, z){
+  const qs = pick(id, z.q, 15);
+  return [0,5,10].map(i => questionStage(z, qs.slice(i, i+5)));
+}
+function orderStage(z, prompt, order){
+  return (game, label, done) => {
+    let step = 0;
+    shell(z.name, label + `${sprout()}<p class="q">${prompt}</p>` +
+      shuffle([...order]).map(o => `<button class="opt" data-v="${o}">${pretty(o)}</button>`).join("") + srcLink(z));
+    app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
+      if (b.dataset.v !== order[step]) return wrong(b, game);
+      b.classList.add("ok"); b.disabled = true; b.innerHTML = ++step + ". " + pretty(b.dataset.v);
+      grow(step, order.length);
+      if (step >= order.length) later(done, 900);
+    });
+  };
+}
+function wuduStages(id, z){
+  const o = z.order;
+  const after = o.slice(0, -1).map((s, i) => [`ماذا أفعل بعد: «${s}»؟`, o[i+1], ...shuffle(o.filter((_, k) => k !== i && k !== i+1)).slice(0, 2)]);
+  return [orderStage(z, "رتّب بداية الوضوء", o.slice(0, 4)), questionStage(z, pick(id, after, 4)), orderStage(z, "رتّب الوضوء كاملاً", o)];
+}
+function memoryStages(id, z){
+  return [4,6,8].map(size => (game, label, done) => {
+    const cards = pick(id, z.cards, size);
+    shell(z.name, label + `<p class="q">ابحث عن الصورتين المتشابهتين</p><div class="mem${size === 6 ? "" : " four"}">` +
+      shuffle([...cards, ...cards]).map(([i,t]) => `<button class="tile" data-k="${t}" aria-label="بطاقة مقلوبة"><span><i>${pretty(i)}</i>${t}</span></button>`).join("") + `</div>`);
+    let open = [], found = 0;
+    app.querySelectorAll(".tile").forEach(b => b.onclick = () => {
+      if (open.length === 2 || b.classList.contains("up")) return;
+      b.classList.add("up"); b.setAttribute("aria-label", b.dataset.k); open.push(b);
+      if (open.length < 2) return;
+      const [x,y] = open;
+      if (x.dataset.k === y.dataset.k) {
+        x.classList.add("ok"); y.classList.add("ok"); open = [];
+        if (++found === cards.length) later(done, 700);
+      } else { game.mistakes++; later(() => { open.forEach(c => { c.classList.remove("up"); c.setAttribute("aria-label","بطاقة مقلوبة"); }); open = []; }, 900); }
+    });
+  });
+}
+function sortStages(id, z){
+  return [1,2,3].map(() => (game, label, done) => {
+    const items = shuffle([...pick(id+1, z.items.filter(x => x[2]), 3), ...pick(id+0, z.items.filter(x => !x[2]), 3)]);
+    let n = 0;
+    const draw = () => {
+      const [i,t,good] = items[n];
+      shell(z.name, label + `<p class="q">ضعها في السلة الصحيحة</p><div class="thing"><i>${pretty(i)}</i>${t}</div>
+        <div class="baskets"><button data-v="1"><i>${pretty("🧺")}</i>خلق حسن</button><button data-v="0"><i>${pretty("🗑️")}</i>خلق سيئ</button></div><small class="muted">${n+1} من ${items.length}</small>`);
+      app.querySelectorAll(".baskets button").forEach(b => b.onclick = () => {
+        if (+b.dataset.v !== good) return wrong(b, game);
+        ++n < items.length ? draw() : done();
+      });
+    };
+    draw();
+  });
+}
+function balloonStages(id, z){
   const colors = ["#ef5b6e","#4c8df6","#2fbf8f","#f59f2a","#8a5cd8","#e0559e"];
-  const draw = () => {
-    const [title, good, all] = rounds[r], bad = shuffle([...all]).slice(0, 3); let left = good.length;
-    shell(z.name, `<p class="q">${title}</p><div class="sky">` +
-      shuffle([...good, ...bad]).map((w,i) => `<button class="balloon" style="--c:${colors[i%6]};--d:-${i*.4}s">${w}</button>`).join("") + `</div>`);
+  return pick(id, z.rounds, 5).map(([title, good, all]) => (game, label, done) => {
+    let left = good.length;
+    shell(z.name, label + `<p class="q">${title}</p><div class="sky">` +
+      shuffle([...good, ...shuffle([...all]).slice(0, 3)]).map((w,i) => `<button class="balloon" style="--c:${colors[i%6]};--d:-${i*.4}s">${w}</button>`).join("") + `</div>`);
     app.querySelectorAll(".balloon").forEach(b => b.onclick = () => {
-      if (!good.includes(b.textContent)) { mistakes++; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
+      if (!good.includes(b.textContent)) return wrong(b, game);
       if (b.classList.contains("pop")) return;
       b.classList.add("pop");
-      if (!--left) later(() => ++r < rounds.length ? draw() : finish(id, z, mistakes), 700);
+      if (!--left) later(done, 700);
     });
-  };
-  draw();
-};
-function playQuiz(id){
-  const z = quizzes[id];
-  if (z.cards) return playMemory(id, z);
-  if (z.items) return playSort(id, z);
-  if (z.rounds) return playBalloons(id, z);
-  if (z.seqs) return playOrder(id, z, pick(id, z.seqs, 3));
-  if (z.order) return playOrder(id, z, [["ماذا أفعل أولاً في الوضوء؟ ثم رتّب الباقي", z.order]]);
-  const qs = pick(id, z.q, z.n || z.q.length);
-  let step = 0, mistakes = 0, missed = false;
-  function draw(){
-    const q = qs[step];
-    shell(z.name, `${sprout()}<p class="q">${q[0]}</p>` +
-      shuffle(q.slice(1)).map(o => `<button class="opt" data-v="${o}">${o}</button>`).join("") +
-      `<small class="muted">سؤال ${step+1} من ${qs.length}</small>${srcLink(z)}`);
-    grow(step, qs.length);
-    missed = false;
-    app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
-      if (b.dataset.v !== q[1]) {
-        if (!missed) mistakes++;
-        missed = true; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
-        return;
-      }
-      b.classList.add("ok"); step++; grow(step, qs.length);
-      app.querySelectorAll("button.opt").forEach(x => x.disabled = true);
-      later(() => step >= qs.length ? finish(id, z, mistakes) : draw(), 700);
-    });
-  }
-  draw();
-}
-// ألعاب الترتيب: عدة جولات متتالية
-function playOrder(id, z, rounds){
-  let r = 0, mistakes = 0;
-  const draw = () => {
-    const [prompt, order] = rounds[r]; let step = 0, missed = false;
-    shell(z.name, `${sprout()}<p class="q">${z.order ? "اضغط خطوات الوضوء بالترتيب" : prompt}</p>` +
-      shuffle([...order]).map(o => `<button class="opt" data-v="${o}">${pretty(o)}</button>`).join("") +
-      `<small class="muted">${rounds.length > 1 ? "المرحلة " + (r+1) + " من " + rounds.length : ""}</small>${srcLink(z)}`);
-    app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
-      if (b.dataset.v !== order[step]) {
-        if (!missed) mistakes++;
-        missed = true; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
-        return;
-      }
-      missed = false; b.classList.add("ok"); b.disabled = true; b.innerHTML = ++step + ". " + pretty(b.dataset.v);
-      grow(step, order.length);
-      if (step >= order.length) later(() => ++r < rounds.length ? draw() : finish(id, z, mistakes), 900);
-    });
-  };
-  draw();
+  });
 }
 function renderPlay(id){
   if (quizzes[id]) return playQuiz(id);

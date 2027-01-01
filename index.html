@@ -138,6 +138,36 @@ main:has(.grid){max-width:1180px}
 .panel .card.game{display:block;text-align:center}
 .src{display:block;margin-top:14px;font-size:13px;text-decoration:underline}
 @keyframes shake{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.gcard{position:relative;overflow:hidden;display:block;text-align:center;border-radius:22px;padding:18px 8px 12px;color:#fff;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 10px 22px -10px var(--b);text-decoration:none}
+.gcard b{display:block;font-size:1.05rem;margin-top:6px}
+.gcard .art{display:block;font-size:3.4rem;line-height:1.2;animation:bob 2.6s ease-in-out infinite}
+.gcard .stars{font-size:1.3rem;color:#ffe48a}
+.gcard::before,.gcard::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.18);width:80px;height:80px;top:-25px;right:-20px}
+.gcard::after{width:46px;height:46px;top:auto;right:auto;bottom:-14px;left:-10px}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{aspect-ratio:3/4;border:0;border-radius:16px;font-weight:800;font-size:.95rem;color:#0a1a3f;background:linear-gradient(145deg,#5b7cfa,#7b4fd6);transition:transform .35s}
+.tile span{visibility:hidden;display:block}.tile i{display:block;font-size:2.4rem;font-style:normal}
+.tile::after{content:"★";font-size:2rem;color:#ffe48a}
+.tile.up{background:#fffdf7;transform:rotateY(360deg)}.tile.up span{visibility:visible}.tile.up::after{content:none}
+.tile.ok{background:#c9f2d8}
+.thing{background:#fffdf7;color:#0a1a3f;border-radius:22px;padding:22px 12px;font-size:1.4rem;font-weight:800;margin:10px 0;border:3px dashed #d9c58f;animation:drop .45s cubic-bezier(.3,1.6,.5,1)}
+.thing i{display:block;font-size:3.6rem;font-style:normal}
+@keyframes drop{from{transform:translateY(-40px) scale(.7);opacity:0}}
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.baskets button{border:0;border-radius:18px 18px 40px 40px;padding:18px 6px;font-weight:800;font-size:1.1rem;color:#fff;background:#2f9c5a}
+.baskets button+button{background:#d9564a}
+.baskets i{display:block;font-size:2.4rem;font-style:normal}
+.baskets button.no{animation:shake .4s;filter:brightness(1.3)}
+.sky{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 10px;padding:14px 0 24px}
+.balloon{position:relative;width:96px;height:112px;border:0;border-radius:50%;font-weight:800;color:#fff;font-size:.95rem;padding:6px;background:radial-gradient(circle at 32% 28%,#fff8 0 9%,transparent 10%),var(--c);animation:bob 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.balloon::after{content:"";position:absolute;bottom:-22px;left:50%;width:2px;height:22px;background:#9a8c66}
+.balloon.pop{animation:pop .4s forwards;pointer-events:none}
+.balloon.no{animation:shake .4s}
+@keyframes pop{50%{transform:scale(1.4)}to{transform:scale(0);opacity:0}}
+.confetti{position:fixed;top:-20px;font-size:22px;pointer-events:none;z-index:9;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 </style>
 </head>
 <body>
@@ -644,24 +674,36 @@ addEventListener("scroll", () => topBtn.classList.toggle("show", scrollY > 600),
 // ===== الألعاب =====
 // في كل سؤال: الخيار الأول هو الصحيح، ويُخلط عند العرض
 const quizzes = {
-  nataallam: {name:"هيا بنا نتعلم", icon:"📚", from:"من كتاب «هيا بنا نتعلم»", url:"https://islamhouse.com/ar/books/2831761/", q:[
+  nataallam: {name:"هيا بنا نتعلم", icon:"📚", a:"#5b8cfa", b:"#2c4fbf", from:"من كتاب «هيا بنا نتعلم»", url:"https://islamhouse.com/ar/books/2831761/", q:[
     ["مَنْ ربك؟","الله","الشمس","القمر"],
     ["ما دينك؟","الإسلام","لا أعرف","ليس لي دين"],
     ["مَنْ نبيك؟","محمد ﷺ","موسى عليه السلام","عيسى عليه السلام"],
     ["مَنْ خلق الناس؟","الله","الناس خلقوا أنفسهم","لم يخلقهم أحد"],
     ["مَنْ خلق الشمس والقمر؟","الله","الإنسان","السحاب"]]},
-  usool: {name:"الأصول الثلاثة", icon:"🕌", from:"من متن «الأصول الثلاثة»", url:"#usool", q:[
+  usool: {name:"الأصول الثلاثة", icon:"🕌", a:"#c9972f", b:"#8a6414", from:"من متن «الأصول الثلاثة»", url:"#usool", q:[
     ["كم عدد الأصول التي يجب أن نعرفها؟","ثلاثة","خمسة","سبعة"],
     ["ما الأصول الثلاثة؟","معرفة الرب والدين والنبي","الأكل والشرب والنوم","القراءة والكتابة والحساب"],
     ["بماذا عرفتَ ربك؟","بآياته ومخلوقاته","بالأحلام","بالألعاب"],
     ["أيٌّ من هذه من آيات الله؟","الليل والنهار","السيارة","الكرسي"],
     ["مراتب الدين هي: الإسلام والإيمان و…","الإحسان","النسيان","الكسلان"]]},
-  wudu: {name:"رتّب الوضوء", icon:"💧", from:"من غسل الوجه إلى الرجلين: فتوى الشيخ ابن باز", url:"https://binbaz.org.sa/fatwas/3663/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D9%84%D8%A7-%D9%8A%D8%B9%D9%85%D9%84-%D8%A8%D8%A7%D9%84%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8-%D8%A7%D8%AB%D9%86%D8%A7%D8%A1-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1",
+  memory: {name:"ذاكرة البراعم", icon:"🧠", a:"#7b4fd6", b:"#4a2c9c",
+    cards:[["🕌","المسجد"],["📖","القرآن"],["🕋","الكعبة"],["🌙","رمضان"],["💧","الوضوء"],["🌴","التمر"]]},
+  balloons: {name:"فرقع البالونات", icon:"🎈", a:"#ff7a8a", b:"#c93a64", rounds:[
+    ["فرقع أركان الإسلام الخمسة",["الشهادتان","الصلاة","الزكاة","صوم رمضان","الحج"],["اللعب","النوم","السباحة"]],
+    ["فرقع أركان الإيمان الستة",["الإيمان بالله","الملائكة","الكتب","الرسل","اليوم الآخر","القدر"],["النجوم","الأشجار"]]]},
+  manners: {name:"سلة الأخلاق", icon:"🧺", a:"#2fbf8f", b:"#137a63", items:[
+    ["👋","أبدأ بالسلام",1],["🤥","أكذب حتى لا أُلام",0],["🍎","أقول بسم الله قبل الأكل",1],["🍽️","آكل بشمالي",0],
+    ["🤝","أساعد أمي",1],["😜","أسخر من صديقي",0],["🤧","أحمد الله بعد العطاس",1],["📢","أرفع صوتي على أبي",0]]},
+  prayers: {name:"رتّب الصلوات", icon:"🌅", a:"#ffa23a", b:"#d2601a", prompt:"اضغط الصلوات بالترتيب من أول اليوم",
+    order:["🌄 الفجر","☀️ الظهر","🌤️ العصر","🌇 المغرب","🌙 العشاء"]},
+  wudu: {name:"رتّب الوضوء", icon:"💧", a:"#38b6e8", b:"#1a6fb0", from:"من غسل الوجه إلى الرجلين: فتوى الشيخ ابن باز", url:"https://binbaz.org.sa/fatwas/3663/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D9%84%D8%A7-%D9%8A%D8%B9%D9%85%D9%84-%D8%A8%D8%A7%D9%84%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8-%D8%A7%D8%AB%D9%86%D8%A7%D8%A1-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1",
     order:["أقول: بسم الله","أغسل كفّيّ","أتمضمض وأستنشق","أغسل وجهي","أغسل يديّ إلى المرفقين","أمسح رأسي وأذنيّ","أغسل رجليّ إلى الكعبين"]}
 };
 const quizFor = {usool:"usool", fiqh:"wudu", "book-2831761":"nataallam"};
 const playLink = k => quizFor[k] ? `<a class="play" href="#play-${quizFor[k]}">🎮 اختبر نفسك</a>` : "";
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p,q) => p[0]-q[0]).map(x => x[1]);
+const srcLink = z => z.url ? `<a class="src" href="${z.url}">${z.from}</a>` : "";
+const confetti = () => { for (let i = 0; i < 28; i++) { const c = document.createElement("span"); c.className = "confetti"; c.textContent = ["⭐","🎉","🌟","🎈","✨"][i%5]; c.style.cssText = `left:${Math.random()*95}vw;animation-delay:${Math.random()*.7}s`; document.body.append(c); setTimeout(() => c.remove(), 3400); } };
 const starText = n => "★".repeat(n) + "☆".repeat(3-n);
 const sprout = () => `<svg class="sprout" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="96" rx="34" ry="8" fill="#8a5a2b"/>` +
   [`<path d="M60 92V30" stroke="#34a060" stroke-width="6" stroke-linecap="round"/>`,
@@ -677,20 +719,69 @@ function finish(id, z, mistakes){
   done["quiz-"+id] = Math.max(stars, done["quiz-"+id] || 0); save();
   shell(z.name, `${sprout()}<p class="q">أحسنت يا بطل!</p><div class="stars">${starText(stars)}</div>
     <button class="opt" id="again">العب مرة ثانية</button><a class="play" href="#play">لعبة أخرى</a>
-    <a class="src" href="${z.url}">${z.from}</a>`);
-  grow(1,1);
+    ${srcLink(z)}`);
+  grow(1,1); confetti();
   document.getElementById("again").onclick = () => playQuiz(id);
 }
+// ينهي اللعبة بعد لحظة، إلا إذا خرج اللاعب من الصفحة
+function later(fn, ms){ const here = location.hash; setTimeout(() => { if (location.hash === here) fn(); }, ms); }
+const playMemory = (id, z) => {
+  shell(z.name, `<p class="q">ابحث عن الصورتين المتشابهتين</p><div class="mem">` +
+    shuffle([...z.cards, ...z.cards]).map(([i,t]) => `<button class="tile" data-k="${t}" aria-label="بطاقة مقلوبة"><span><i>${i}</i>${t}</span></button>`).join("") + `</div>`);
+  let open = [], found = 0, mistakes = 0;
+  app.querySelectorAll(".tile").forEach(b => b.onclick = () => {
+    if (open.length === 2 || b.classList.contains("up")) return;
+    b.classList.add("up"); b.setAttribute("aria-label", b.dataset.k); open.push(b);
+    if (open.length < 2) return;
+    const [x,y] = open;
+    if (x.dataset.k === y.dataset.k) {
+      x.classList.add("ok"); y.classList.add("ok"); open = [];
+      if (++found === z.cards.length) later(() => finish(id, z, Math.max(0, mistakes - 5)), 700);
+    } else { mistakes++; later(() => { open.forEach(c => { c.classList.remove("up"); c.setAttribute("aria-label","بطاقة مقلوبة"); }); open = []; }, 900); }
+  });
+};
+const playSort = (id, z) => {
+  const items = shuffle([...z.items]); let n = 0, mistakes = 0, missed = false;
+  const draw = () => {
+    const [i,t,good] = items[n];
+    shell(z.name, `<p class="q">ضعها في السلة الصحيحة</p><div class="thing"><i>${i}</i>${t}</div>
+      <div class="baskets"><button data-v="1"><i>🧺</i>خلق حسن</button><button data-v="0"><i>🗑️</i>خلق سيئ</button></div><small class="muted">${n+1} من ${items.length}</small>`);
+    app.querySelectorAll(".baskets button").forEach(b => b.onclick = () => {
+      if (+b.dataset.v !== good) { if (!missed) mistakes++; missed = true; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
+      missed = false; ++n < items.length ? draw() : finish(id, z, mistakes);
+    });
+  };
+  draw();
+};
+const playBalloons = (id, z) => {
+  let r = 0, mistakes = 0;
+  const colors = ["#ef5b6e","#4c8df6","#2fbf8f","#f59f2a","#8a5cd8","#e0559e"];
+  const draw = () => {
+    const [title, good, bad] = z.rounds[r]; let left = good.length;
+    shell(z.name, `<p class="q">${title}</p><div class="sky">` +
+      shuffle([...good, ...bad]).map((w,i) => `<button class="balloon" style="--c:${colors[i%6]};--d:-${i*.4}s">${w}</button>`).join("") + `</div>`);
+    app.querySelectorAll(".balloon").forEach(b => b.onclick = () => {
+      if (!good.includes(b.textContent)) { mistakes++; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
+      if (b.classList.contains("pop")) return;
+      b.classList.add("pop");
+      if (!--left) later(() => ++r < z.rounds.length ? draw() : finish(id, z, mistakes), 700);
+    });
+  };
+  draw();
+};
 function playQuiz(id){
   const z = quizzes[id];
+  if (z.cards) return playMemory(id, z);
+  if (z.items) return playSort(id, z);
+  if (z.rounds) return playBalloons(id, z);
   let step = 0, mistakes = 0, missed = false;
   const here = location.hash;
   const next = () => setTimeout(() => { if (location.hash === here) (step >= (z.order || z.q).length ? finish(id,z,mistakes) : draw()); }, 700);
   function draw(){
     const q = z.q && z.q[step];
-    shell(z.name, `${sprout()}<p class="q">${q ? q[0] : "اضغط خطوات الوضوء بالترتيب"}</p>` +
+    shell(z.name, `${sprout()}<p class="q">${q ? q[0] : z.prompt || "اضغط خطوات الوضوء بالترتيب"}</p>` +
       shuffle(q ? q.slice(1) : z.order).map(o => `<button class="opt">${o}</button>`).join("") +
-      `<small class="muted">${q ? "سؤال " + (step+1) + " من " + z.q.length : ""}</small><a class="src" href="${z.url}">${z.from}</a>`);
+      `<small class="muted">${q ? "سؤال " + (step+1) + " من " + z.q.length : ""}</small>${srcLink(z)}`);
     grow(step, (z.order || z.q).length);
     missed = false;
     app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
@@ -711,8 +802,8 @@ function playQuiz(id){
 }
 function renderPlay(id){
   if (quizzes[id]) return playQuiz(id);
-  app.innerHTML = `<a href="#home">→ الرئيسية</a><section class="panel"><h2><b>❖</b>ألعاب البراعم<b>❖</b></h2><p class="muted" style="text-align:center">نسخة تجريبية، والأسئلة قيد المراجعة</p><div class="grid">` +
-    Object.entries(quizzes).map(([k,z]) => `<a class="card game" href="#play-${k}"><div style="font-size:3rem">${z.icon}</div><h2>${z.name}</h2><div class="stars">${starText(done["quiz-"+k] || 0)}</div></a>`).join("") + `</div></section>`;
+  app.innerHTML = `<a href="#home">→ الرئيسية</a><section class="panel"><h2><b>❖</b>ألعاب البراعم<b>❖</b></h2><p class="muted" style="text-align:center">نسخة تجريبية، والأسئلة قيد المراجعة</p><div class="games">` +
+    Object.entries(quizzes).map(([k,z]) => `<a class="gcard" style="--a:${z.a};--b:${z.b}" href="#play-${k}"><span class="art">${z.icon}</span><b>${z.name}</b><span class="stars">${starText(done["quiz-"+k] || 0)}</span></a>`).join("") + `</div></section>`;
 }
 function render(keep){
   const [id, n] = location.hash.slice(1).split("-");

@@ -197,6 +197,21 @@ body,button,input{font-family:Baloo,system-ui,Tahoma,sans-serif}
 .flash{position:fixed;top:42%;left:50%;width:120px;height:120px;margin:-60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:800;color:#fff;pointer-events:none;z-index:10;animation:flash .7s forwards}
 .flash.good{background:#2fb865}.flash.bad{background:#e5483c}
 @keyframes flash{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.15);opacity:.95}70%{transform:scale(1);opacity:.9}to{opacity:0}}
+body.locked{overflow:hidden}
+.splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;overflow:auto;background:radial-gradient(circle at 50% 35%,#1d3a7a,#0a1330 60%,#05070d);transition:opacity .6s,transform .6s}
+.splash.out{opacity:0;transform:scale(1.15);pointer-events:none}
+.sp-stars i{position:absolute;color:#ffe48a;font-style:normal;animation:twinkle 2.4s ease-in-out infinite;opacity:0}
+@keyframes twinkle{50%{opacity:.9;transform:scale(1.4)}}
+.sp-logo{position:relative;animation:pop-in 1s cubic-bezier(.3,1.5,.5,1) both}
+.splash .sp-logo .logo{width:min(64vw,270px,38vh);height:min(64vw,270px,38vh)}
+.splash p,.splash h2{position:relative;margin:0}
+.sp-hello{font-size:1.5rem;font-weight:700;animation:rise-in .7s 1.5s both}
+.sp-name{font-size:clamp(2.4rem,12vw,4rem);line-height:1.5;color:#ffd56b;text-shadow:0 5px 0 rgba(0,0,0,.35);animation:pop-in .8s 1.9s cubic-bezier(.3,1.6,.5,1) both}
+.sp-sub{font-size:1.1rem;opacity:.9;animation:rise-in .7s 2.4s both}
+.splash .sp-go{position:relative;margin-top:26px;font-size:1.35rem;font-weight:800;color:#0a1a3f;border:0;border-radius:999px;padding:12px 52px;background:linear-gradient(#ffe48a,#e2b04a);animation:rise-in .7s 2.9s both,pulse 1.8s 3.6s ease-in-out infinite}
+@keyframes pop-in{from{opacity:0;transform:scale(.3)}}
+@keyframes rise-in{from{opacity:0;transform:translateY(30px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,213,107,.18),0 0 34px rgba(255,213,107,.8)}}
 </style>
 </head>
 <body>
@@ -1000,6 +1015,30 @@ function render(keep){
 }
 addEventListener("hashchange", () => { document.body.classList.add("still"); render(); });
 render();
+
+// شاشة الترحيب: تظهر مرة واحدة في كل زيارة عند فتح الصفحة الرئيسية
+(function splash(){
+  let seen = false;
+  try { seen = sessionStorage.getItem("welcomed") === "1"; } catch {}
+  const logo = app.querySelector(".hero .logo");
+  if (seen || !logo || !["", "#home"].includes(location.hash)) return;
+  const el = document.createElement("div");
+  el.className = "splash";
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "مرحباً بك في براعم الإيمان");
+  const stars = Array.from({length:26}, () => `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s;font-size:${8+Math.random()*14|0}px">✦</i>`).join("");
+  el.innerHTML = `<div class="sp-stars" aria-hidden="true">${stars}</div><div class="sp-logo">${logo.outerHTML}</div>
+    <p class="sp-hello">أهلاً وسهلاً</p><h2 class="sp-name">براعم الإيمان</h2><p class="sp-sub">رحلةٌ ممتعة نتعلّم فيها ديننا</p>
+    <button class="sp-go">ادخل ←</button>`;
+  document.body.append(el);
+  document.body.classList.add("locked"); app.inert = true;
+  el.querySelector(".sp-go").focus({preventScroll:true});
+  el.querySelector(".sp-go").onclick = () => {
+    try { sessionStorage.setItem("welcomed", "1"); } catch {}
+    el.classList.add("out"); app.inert = false; document.body.classList.remove("locked");
+    document.body.classList.remove("still"); render(); scrollTo(0,0);
+    setTimeout(() => el.remove(), 700);
+  };
+})();
 </script>
 </body>
 </html>

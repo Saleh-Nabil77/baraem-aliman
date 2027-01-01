@@ -178,6 +178,11 @@ body,button,input{font-family:Baloo,system-ui,Tahoma,sans-serif}
 .hero h1{filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 .logo .ring{transform-origin:110px 110px;animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.em{width:1.25em;height:1.25em;vertical-align:middle;object-fit:contain;pointer-events:none}
+.gcard .art .em{width:92px;height:92px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.28))}
+.gcard:last-child:nth-child(odd){grid-column:1/-1}
+.tile i .em{width:56px;height:56px}.thing i .em{width:96px;height:96px}.baskets i .em{width:64px;height:64px}
+.secs .em,.feats .em{width:40px;height:40px;display:block;margin:0 auto}
 </style>
 </head>
 <body>
@@ -666,7 +671,7 @@ const hero = () => `<header class="hero">
 </svg>
 <h1><span style="--i:0">براعم</span><span style="--i:1">الإيمان</span></h1>
 <div class="tagline"><b>◆</b>نغرس الإيمان… فيُزهر في قلوب صغارنا<b>◆</b></div>
-<ul class="feats"><li style="--i:0"><i>🎬</i>سلاسل مرئية</li><li style="--i:1"><i>📚</i>كتب ملونة</li><li style="--i:2"><i>✅</i>تابع تقدمك</li></ul>
+<ul class="feats"><li style="--i:0"><i>${pretty("🎬")}</i>سلاسل مرئية</li><li style="--i:1"><i>${pretty("📚")}</i>كتب ملونة</li><li style="--i:2"><i>${pretty("✅")}</i>تابع تقدمك</li></ul>
 <input class="ask" type="search" placeholder="ابحث عن سلسلة أو كتاب…" aria-label="ابحث عن سلسلة أو كتاب">
 <svg class="waves" viewBox="0 0 2880 60" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="${wave}" stroke="#4a7fd6" stroke-width="2" opacity=".7"/><path d="${wave}" transform="translate(0 12)" stroke="#e2b04a" stroke-width="1.5" opacity=".6"/></svg>
 </header>`;
@@ -718,6 +723,9 @@ const quizzes = {
 const quizFor = {usool:"usool", fiqh:"wudu", "book-2831761":"nataallam"};
 const playLink = k => quizFor[k] ? `<a class="play" href="#play-${quizFor[k]}">🎮 اختبر نفسك</a>` : "";
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p,q) => p[0]-q[0]).map(x => x[1]);
+// أيقونات ثلاثية الأبعاد بدل الإيموجي (Microsoft Fluent Emoji)
+const icons = {"📚": "1f4da", "🕌": "1f54c", "🧠": "1f9e0", "🎈": "1f388", "🧺": "1f9fa", "🌅": "1f305", "💧": "1f4a7", "📖": "1f4d6", "🕋": "1f54b", "🌙": "1f319", "🌴": "1f334", "👋": "1f44b", "🤥": "1f925", "🍎": "1f34e", "🍽️": "1f37d-fe0f", "🤝": "1f91d", "😜": "1f61c", "🤧": "1f927", "📢": "1f4e2", "🗑️": "1f5d1-fe0f", "🌄": "1f304", "☀️": "2600-fe0f", "🌤️": "1f324-fe0f", "🌇": "1f307", "📺": "1f4fa", "🎬": "1f3ac", "🎮": "1f3ae", "✅": "2705"};
+const pretty = s => Object.entries(icons).reduce((t,[e,f]) => t.split(e).join(`<img class="em" src="icons/${f}.webp" alt="">`), s);
 const srcLink = z => z.url ? `<a class="src" href="${z.url}">${z.from}</a>` : "";
 const confetti = () => { for (let i = 0; i < 28; i++) { const c = document.createElement("span"); c.className = "confetti"; c.textContent = ["⭐","🎉","🌟","🎈","✨"][i%5]; c.style.cssText = `left:${Math.random()*95}vw;animation-delay:${Math.random()*.7}s`; document.body.append(c); setTimeout(() => c.remove(), 3400); } };
 const starText = n => "★".repeat(n) + "☆".repeat(3-n);
@@ -743,7 +751,7 @@ function finish(id, z, mistakes){
 function later(fn, ms){ const here = location.hash; setTimeout(() => { if (location.hash === here) fn(); }, ms); }
 const playMemory = (id, z) => {
   shell(z.name, `<p class="q">ابحث عن الصورتين المتشابهتين</p><div class="mem">` +
-    shuffle([...z.cards, ...z.cards]).map(([i,t]) => `<button class="tile" data-k="${t}" aria-label="بطاقة مقلوبة"><span><i>${i}</i>${t}</span></button>`).join("") + `</div>`);
+    shuffle([...z.cards, ...z.cards]).map(([i,t]) => `<button class="tile" data-k="${t}" aria-label="بطاقة مقلوبة"><span><i>${pretty(i)}</i>${t}</span></button>`).join("") + `</div>`);
   let open = [], found = 0, mistakes = 0;
   app.querySelectorAll(".tile").forEach(b => b.onclick = () => {
     if (open.length === 2 || b.classList.contains("up")) return;
@@ -760,8 +768,8 @@ const playSort = (id, z) => {
   const items = shuffle([...z.items]); let n = 0, mistakes = 0, missed = false;
   const draw = () => {
     const [i,t,good] = items[n];
-    shell(z.name, `<p class="q">ضعها في السلة الصحيحة</p><div class="thing"><i>${i}</i>${t}</div>
-      <div class="baskets"><button data-v="1"><i>🧺</i>خلق حسن</button><button data-v="0"><i>🗑️</i>خلق سيئ</button></div><small class="muted">${n+1} من ${items.length}</small>`);
+    shell(z.name, `<p class="q">ضعها في السلة الصحيحة</p><div class="thing"><i>${pretty(i)}</i>${t}</div>
+      <div class="baskets"><button data-v="1"><i>${pretty("🧺")}</i>خلق حسن</button><button data-v="0"><i>${pretty("🗑️")}</i>خلق سيئ</button></div><small class="muted">${n+1} من ${items.length}</small>`);
     app.querySelectorAll(".baskets button").forEach(b => b.onclick = () => {
       if (+b.dataset.v !== good) { if (!missed) mistakes++; missed = true; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
       missed = false; ++n < items.length ? draw() : finish(id, z, mistakes);
@@ -796,13 +804,13 @@ function playQuiz(id){
   function draw(){
     const q = z.q && z.q[step];
     shell(z.name, `${sprout()}<p class="q">${q ? q[0] : z.prompt || "اضغط خطوات الوضوء بالترتيب"}</p>` +
-      shuffle(q ? q.slice(1) : z.order).map(o => `<button class="opt">${o}</button>`).join("") +
+      shuffle(q ? q.slice(1) : z.order).map(o => `<button class="opt" data-v="${o}">${pretty(o)}</button>`).join("") +
       `<small class="muted">${q ? "سؤال " + (step+1) + " من " + z.q.length : ""}</small>${srcLink(z)}`);
     grow(step, (z.order || z.q).length);
     missed = false;
     app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
       const want = q ? q[1] : z.order[step];
-      if (b.textContent !== want) {
+      if (b.dataset.v !== want) {
         if (!missed) mistakes++;
         missed = true; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
         return;
@@ -810,7 +818,7 @@ function playQuiz(id){
       b.classList.add("ok"); b.disabled = true; step++; missed = false;
       grow(step, (z.order || z.q).length);
       if (q) { app.querySelectorAll("button.opt").forEach(x => x.disabled = true); return next(); }
-      b.textContent = step + ". " + want;
+      b.innerHTML = step + ". " + pretty(want);
       if (step >= z.order.length) next();
     });
   }
@@ -819,7 +827,7 @@ function playQuiz(id){
 function renderPlay(id){
   if (quizzes[id]) return playQuiz(id);
   app.innerHTML = `<a href="#home">→ الرئيسية</a><section class="panel"><h2><b>❖</b>ألعاب البراعم<b>❖</b></h2><p class="muted" style="text-align:center">نسخة تجريبية، والأسئلة قيد المراجعة</p><div class="games">` +
-    Object.entries(quizzes).map(([k,z]) => `<a class="gcard" style="--a:${z.a};--b:${z.b}" href="#play-${k}"><span class="art">${z.icon}</span><b>${z.name}</b><span class="stars">${starText(done["quiz-"+k] || 0)}</span></a>`).join("") + `</div></section>`;
+    Object.entries(quizzes).map(([k,z]) => `<a class="gcard" style="--a:${z.a};--b:${z.b}" href="#play-${k}"><span class="art">${pretty(z.icon)}</span><b>${z.name}</b><span class="stars">${starText(done["quiz-"+k] || 0)}</span></a>`).join("") + `</div></section>`;
 }
 function render(keep){
   const [id, n] = location.hash.slice(1).split("-");
@@ -838,7 +846,7 @@ function render(keep){
       return `<h3 class="group">${g} <small>${items.length}</small></h3>` + items.map(card).join("");
     }).join("");
     app.innerHTML = hero() + ticker() + `<section class="panel"><h2><b>❖</b>مكتبة البراعم<b>❖</b></h2><nav class="secs">` +
-      secs.map(([k,i,n]) => `<button data-s="${k}" class="${k === sec ? "on" : ""}"><span>${i}</span>${n}</button>`).join("") +
+      secs.map(([k,i,n]) => `<button data-s="${k}" class="${k === sec ? "on" : ""}"><span>${pretty(i)}</span>${n}</button>`).join("") +
       `</nav>` + chips + `<div class="grid">` + (sec === "books" ? "" : list) + `</div></section>`;
     const pick = () => { document.body.classList.add("still"); render(true); app.querySelector(".panel").scrollIntoView(); };
     app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {

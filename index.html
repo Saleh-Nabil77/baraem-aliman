@@ -188,6 +188,15 @@ body,button,input{font-family:Baloo,system-ui,Tahoma,sans-serif}
 .gcard:hover .scene,.gcard:active .scene{transform:scale(1.08) rotate(-2deg)}
 .mem.four{grid-template-columns:repeat(4,1fr);gap:7px}
 .mem.four .tile{font-size:.75rem;padding:2px}.mem.four .tile i .em{width:40px;height:40px}
+.mute{float:left;font-size:.85rem;padding:4px 12px;border-radius:999px}
+.opt.ok,.baskets button.ok{background:#2fb865!important;border-color:#1d8a48;color:#fff;box-shadow:0 0 0 6px rgba(47,184,101,.4);animation:yay .45s}
+.tile.ok{background:#b8f0cc;box-shadow:0 0 0 5px #2fb865}
+.opt.no,.baskets button.no,.tile.up.no,.balloon.no{background:#e5483c!important;border-color:#a82a20;color:#fff;box-shadow:0 0 0 6px rgba(229,72,60,.4);animation:buzz .5s!important}
+@keyframes yay{40%{transform:scale(1.07)}}
+@keyframes buzz{15%,55%{transform:translateX(12px) rotate(2deg)}35%,75%{transform:translateX(-12px) rotate(-2deg)}}
+.flash{position:fixed;top:42%;left:50%;width:120px;height:120px;margin:-60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:800;color:#fff;pointer-events:none;z-index:10;animation:flash .7s forwards}
+.flash.good{background:#2fb865}.flash.bad{background:#e5483c}
+@keyframes flash{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.15);opacity:.95}70%{transform:scale(1);opacity:.9}to{opacity:0}}
 </style>
 </head>
 <body>
@@ -740,7 +749,11 @@ const sprout = () => `<svg class="sprout" viewBox="0 0 120 110" aria-hidden="tru
    `<path d="M60 36C48 28 48 14 60 4C72 14 72 28 60 36Z" fill="#4ebe78"/>`].map(p => `<g class="hid">${p}</g>`).join("") + `</svg>`;
 const grow = (got, all) => app.querySelectorAll(".sprout g").forEach((g,i) => g.classList.toggle("hid", got/all <= i/4));
 function shell(title, body){
-  app.innerHTML = `<a href="#play">→ الألعاب</a><section class="panel quiz"><h2><b>❖</b>${title}<b>❖</b></h2>${body}</section>`;
+  app.innerHTML = `<a href="#play">→ الألعاب</a><button class="mute" aria-label="تشغيل الصوت أو كتمه">${muted ? "🔇 الصوت مكتوم" : "🔊 الصوت يعمل"}</button><section class="panel quiz"><h2><b>❖</b>${title}<b>❖</b></h2>${body}</section>`;
+  app.querySelector(".mute").onclick = e => {
+    muted = !muted; try { localStorage.setItem("muted", muted ? "1" : "0"); } catch {}
+    e.target.textContent = muted ? "🔇 الصوت مكتوم" : "🔊 الصوت يعمل";
+  };
 }
 function finish(id, z, mistakes){
   const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
@@ -748,7 +761,7 @@ function finish(id, z, mistakes){
   shell(z.name, `${sprout()}<p class="q">أحسنت يا بطل!</p><div class="stars">${starText(stars)}</div><p class="muted">أنهيت ${done["plays-"+id]} من الجولات</p>
     <button class="opt" id="again">جولة جديدة 🔄</button><a class="play" href="#play">لعبة أخرى</a>
     ${srcLink(z)}`);
-  grow(1,1); confetti();
+  grow(1,1); confetti(); sound("clap");
   document.getElementById("again").onclick = () => playQuiz(id);
 }
 // يختار n من البنك، ويقدّم ما لم يظهر في الجولات السابقة
@@ -779,7 +792,46 @@ function playQuiz(id){
   };
   run();
 }
-const wrong = (b, game) => { game.mistakes++; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); };
+// مؤثرات صوتية قصيرة تُصنع في المتصفح، بدون ملفات وبدون ألحان
+let actx, muted = false;
+try { muted = localStorage.getItem("muted") === "1"; } catch {}
+function tone(type, from, to, dur, vol, at = 0){
+  const t = actx.currentTime + at, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, vol, freq, at = 0){
+  const t = actx.currentTime + at, n = Math.ceil(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(actx.destination); s.start(t);
+}
+function sound(kind){
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume();
+    if (kind === "ok") tone("sine", 880, 1180, .22, .25);
+    if (kind === "no") tone("sawtooth", 170, 90, .3, .18);
+    if (kind === "pop") { noise(.09, .9, 900); tone("sine", 500, 120, .09, .2); }
+    if (kind === "clap") for (let i = 0; i < 45; i++) noise(.05, .25 + Math.random() * .35, 1200 + Math.random() * 1800, i * .035 + Math.random() * .03);
+  } catch {}
+}
+// علامة كبيرة وسط الشاشة: صح خضراء أو خطأ حمراء
+function flash(ok){
+  document.querySelectorAll(".flash").forEach(x => x.remove());
+  const f = document.createElement("div");
+  f.className = "flash " + (ok ? "good" : "bad"); f.textContent = ok ? "✓" : "✗"; f.setAttribute("aria-hidden", "true");
+  document.body.append(f); setTimeout(() => f.remove(), 700);
+}
+function right(b, kind = "ok"){ b.classList.remove("no"); b.classList.add("ok"); flash(true); sound(kind); }
+function miss(els){
+  els.forEach(b => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 750); });
+  flash(false); sound("no"); navigator.vibrate?.(180);
+}
+const wrong = (b, game) => { game.mistakes++; miss([b]); };
 function questionStage(z, qs){
   return (game, label, done) => {
     let step = 0;
@@ -791,7 +843,7 @@ function questionStage(z, qs){
       grow(step, qs.length);
       app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
         if (b.dataset.v !== q[1]) return wrong(b, game);
-        b.classList.add("ok"); grow(++step, qs.length);
+        right(b); grow(++step, qs.length);
         app.querySelectorAll("button.opt").forEach(x => x.disabled = true);
         later(() => step >= qs.length ? done() : draw(), 700);
       });
@@ -810,7 +862,7 @@ function orderStage(z, prompt, order){
       shuffle([...order]).map(o => `<button class="opt" data-v="${o}">${pretty(o)}</button>`).join("") + srcLink(z));
     app.querySelectorAll("button.opt").forEach(b => b.onclick = () => {
       if (b.dataset.v !== order[step]) return wrong(b, game);
-      b.classList.add("ok"); b.disabled = true; b.innerHTML = ++step + ". " + pretty(b.dataset.v);
+      right(b); b.disabled = true; b.innerHTML = ++step + ". " + pretty(b.dataset.v);
       grow(step, order.length);
       if (step >= order.length) later(done, 900);
     });
@@ -833,23 +885,25 @@ function memoryStages(id, z){
       if (open.length < 2) return;
       const [x,y] = open;
       if (x.dataset.k === y.dataset.k) {
-        x.classList.add("ok"); y.classList.add("ok"); open = [];
+        right(x); right(y); open = [];
         if (++found === cards.length) later(done, 700);
-      } else { game.mistakes++; later(() => { open.forEach(c => { c.classList.remove("up"); c.setAttribute("aria-label","بطاقة مقلوبة"); }); open = []; }, 900); }
+      } else { game.mistakes++; later(() => miss([x, y]), 350); later(() => { open.forEach(c => { c.classList.remove("up"); c.setAttribute("aria-label","بطاقة مقلوبة"); }); open = []; }, 1200); }
     });
   });
 }
 function sortStages(id, z){
   return [1,2,3].map(() => (game, label, done) => {
     const items = shuffle([...pick(id+1, z.items.filter(x => x[2]), 3), ...pick(id+0, z.items.filter(x => !x[2]), 3)]);
-    let n = 0;
+    let n = 0, busy = false;
     const draw = () => {
+      busy = false;
       const [i,t,good] = items[n];
       shell(z.name, label + `<p class="q">ضعها في السلة الصحيحة</p><div class="thing"><i>${pretty(i)}</i>${t}</div>
         <div class="baskets"><button data-v="1"><i>${pretty("🧺")}</i>خلق حسن</button><button data-v="0"><i>${pretty("🗑️")}</i>خلق سيئ</button></div><small class="muted">${n+1} من ${items.length}</small>`);
       app.querySelectorAll(".baskets button").forEach(b => b.onclick = () => {
+        if (busy) return;
         if (+b.dataset.v !== good) return wrong(b, game);
-        ++n < items.length ? draw() : done();
+        busy = true; right(b); later(() => ++n < items.length ? draw() : done(), 550);
       });
     };
     draw();
@@ -864,7 +918,7 @@ function balloonStages(id, z){
     app.querySelectorAll(".balloon").forEach(b => b.onclick = () => {
       if (!good.includes(b.textContent)) return wrong(b, game);
       if (b.classList.contains("pop")) return;
-      b.classList.add("pop");
+      b.classList.add("pop"); flash(true); sound("pop");
       if (!--left) later(done, 700);
     });
   });

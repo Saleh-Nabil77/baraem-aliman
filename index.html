@@ -183,6 +183,9 @@ body,button,input{font-family:Baloo,system-ui,Tahoma,sans-serif}
 .gcard:last-child:nth-child(odd){grid-column:1/-1}
 .tile i .em{width:56px;height:56px}.thing i .em{width:96px;height:96px}.baskets i .em{width:64px;height:64px}
 .secs .em,.feats .em{width:40px;height:40px;display:block;margin:0 auto}
+.gcard{padding-top:8px}
+.gcard .scene{display:block;width:100%;max-width:260px;aspect-ratio:3/2;margin:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.22));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.gcard:hover .scene,.gcard:active .scene{transform:scale(1.08) rotate(-2deg)}
 </style>
 </head>
 <body>
@@ -827,7 +830,7 @@ function playQuiz(id){
 function renderPlay(id){
   if (quizzes[id]) return playQuiz(id);
   app.innerHTML = `<a href="#home">→ الرئيسية</a><section class="panel"><h2><b>❖</b>ألعاب البراعم<b>❖</b></h2><p class="muted" style="text-align:center">نسخة تجريبية، والأسئلة قيد المراجعة</p><div class="games">` +
-    Object.entries(quizzes).map(([k,z]) => `<a class="gcard" style="--a:${z.a};--b:${z.b}" href="#play-${k}"><span class="art">${pretty(z.icon)}</span><b>${z.name}</b><span class="stars">${starText(done["quiz-"+k] || 0)}</span></a>`).join("") + `</div></section>`;
+    Object.entries(quizzes).map(([k,z]) => `<a class="gcard" style="--a:${z.a};--b:${z.b}" href="#play-${k}"><img class="scene" src="art/${k}.svg" alt=""><b>${z.name}</b><span class="stars">${starText(done["quiz-"+k] || 0)}</span></a>`).join("") + `</div></section>`;
 }
 function render(keep){
   const [id, n] = location.hash.slice(1).split("-");

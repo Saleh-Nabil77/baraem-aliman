@@ -88,6 +88,13 @@ main:has(.grid){max-width:1180px}
 .panel>h2 b{color:var(--gold);margin:0 10px}
 .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .panel .grid>[hidden]{display:none}
+.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.secs button{margin:0;padding:10px 4px;border:1px solid #d9c58f;border-radius:16px;background:var(--card);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.secs button span{font-size:1.6rem}
+.secs button.on{background:linear-gradient(#16306b,#0a1a3f);border-color:var(--gold);color:var(--gold2)}
+.panel .group{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:1.15rem}
+.panel .group::after{content:"";flex:1;height:2px;background:#e4d3a6}
+.panel .group small{background:var(--gold);color:#0a1a3f;border-radius:999px;padding:0 9px;font-size:12px}
 .cats button{margin:0;padding:6px 14px;border:1px solid #d9c58f;border-radius:999px;background:var(--card);font-weight:600;transition:transform .2s}
 .cats button:hover{transform:translateY(-2px)}
 .cats button.on{background:linear-gradient(var(--gold2),var(--gold));border-color:var(--gold);color:#0a1a3f}
@@ -493,7 +500,7 @@ const player = l => {
   if (preview) return `<div class="video"><a href="${l.url}">شاهد الدرس في يوتيوب</a></div>`;
   return `<div class="video"><iframe src="https://www.youtube.com/embed/${src}" allowfullscreen></iframe></div>`;
 };
-let cat = "الكل";
+let cat = "الكل", sec = "series";
 let done = {};
 try { done = JSON.parse(localStorage.getItem("done2")) || {}; } catch(e) {}
 const app = document.getElementById("app");
@@ -708,21 +715,36 @@ function render(keep){
   const s = series.find(x => x.id === id);
   if (id === "play") renderPlay(n);
   else if (!s) {
-    const cats = ["الكل", "📚 الكتب", "🎮 الألعاب", ...new Set(series.map(x => x.cat))];
-    app.innerHTML = hero() + ticker() + `<section class="panel"><h2><b>❖</b>مكتبة البراعم<b>❖</b></h2><div class="cats">` +
-      cats.map(c => `<button data-c="${c}" class="${c === cat ? "on" : ""}">${c}</button>`).join("") +
-      `</div><div class="grid">` + series.filter(x => cat === "الكل" || x.cat === cat).map(x =>
-      `<a class="card item" href="#${x.id}">${pic(x.cover).replace("mqdefault","hqdefault")}<div><h2>${x.name}</h2><small class="muted">${x.cat} · ${x.by ? "قناة " + x.by.replace(/^قناة /,"") : "إعداد " + (by[x.id] || "")}</small><br><span class="chip">العربية</span><span class="chip">▶ ${total(x)} ${total(x) > 10 ? "درساً" : "دروس"}</span>${progress(x)}</div></a>`).join("") + `</div></section>`;
-    app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
-      if (b.dataset.c === "🎮 الألعاب") return void (location.hash = "play");
-      cat = b.dataset.c; document.body.classList.add("still"); render(true);
-      app.querySelector(".panel").scrollIntoView();
+    const secs = [["series","📺","السلاسل"],["toon","🎬","الكرتون"],["books","📚","الكتب"],["play","🎮","الألعاب"]];
+    const pool = series.filter(x => (x.cat === "كرتون") === (sec === "toon"));
+    const groupOf = x => sec === "toon" ? "قناة " + x.by : x.cat;
+    const groups = [...new Set(pool.map(groupOf))];
+    if (cat !== "الكل" && !groups.includes(cat)) cat = "الكل";
+    const card = x => `<a class="card item" href="#${x.id}">${pic(x.cover).replace("mqdefault","hqdefault")}<div><h2>${x.name}</h2><small class="muted">${x.cat} · ${x.by ? "قناة " + x.by.replace(/^قناة /,"") : "إعداد " + (by[x.id] || "")}</small><br><span class="chip">العربية</span><span class="chip">▶ ${total(x)} ${total(x) > 10 ? "درساً" : "دروس"}</span>${progress(x)}</div></a>`;
+    const chips = sec === "books" ? "" : `<div class="cats">` + ["الكل", ...groups].map(c => `<button data-c="${c}" class="${c === cat ? "on" : ""}">${c}</button>`).join("") + `</div>`;
+    const list = groups.filter(g => cat === "الكل" || g === cat).map(g => {
+      const items = pool.filter(x => groupOf(x) === g);
+      return `<h3 class="group">${g} <small>${items.length}</small></h3>` + items.map(card).join("");
+    }).join("");
+    app.innerHTML = hero() + ticker() + `<section class="panel"><h2><b>❖</b>مكتبة البراعم<b>❖</b></h2><nav class="secs">` +
+      secs.map(([k,i,n]) => `<button data-s="${k}" class="${k === sec ? "on" : ""}"><span>${i}</span>${n}</button>`).join("") +
+      `</nav>` + chips + `<div class="grid">` + (sec === "books" ? "" : list) + `</div></section>`;
+    const pick = () => { document.body.classList.add("still"); render(true); app.querySelector(".panel").scrollIntoView(); };
+    app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+      if (b.dataset.s === "play") return void (location.hash = "play");
+      sec = b.dataset.s; cat = "الكل"; pick();
     });
-    if (cat === "📚 الكتب") showBooks();
+    app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { cat = b.dataset.c; pick(); });
+    if (sec === "books") showBooks();
     reveal();
     app.querySelector(".ask").oninput = e => {
       const q = e.target.value.trim().replace(/[أإآ]/g,"ا");
-      app.querySelectorAll(".panel .grid > *").forEach(c => c.hidden = !c.textContent.replace(/[أإآ]/g,"ا").includes(q));
+      app.querySelectorAll(".panel .grid > :not(.group)").forEach(c => c.hidden = !c.textContent.replace(/[أإآ]/g,"ا").includes(q));
+      app.querySelectorAll(".panel .group").forEach(g => {
+        let n = g.nextElementSibling;
+        while (n && !n.matches(".group") && n.hidden) n = n.nextElementSibling;
+        g.hidden = !n || n.matches(".group");
+      });
     };
   } else if (s.list && !s.lessons) {
     app.innerHTML = `<a href="#home">→ الرئيسية</a><h1>${s.name}</h1><p class="muted">جاري تحميل الحلقات…</p>`;

@@ -212,10 +212,22 @@ body.locked{overflow:hidden}
 @keyframes pop-in{from{opacity:0;transform:scale(.3)}}
 @keyframes rise-in{from{opacity:0;transform:translateY(30px)}}
 @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,213,107,.18),0 0 34px rgba(255,213,107,.8)}}
+.map{display:flex;justify-content:center;gap:4px;list-style:none;padding:0;margin:0 0 12px}
+.map li{flex:1;max-width:82px;text-align:center;font-size:.75rem;opacity:.6}
+.map li span{display:grid;place-items:center;width:36px;height:36px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--gold);font-weight:700}
+.map li.past,.map li.now{opacity:1}
+.map li.past span{background:var(--gold);color:#0a1a3f}
+.map li.now span{animation:bob 1.4s ease-in-out infinite;box-shadow:0 0 14px var(--gold2)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .opt{width:100%}
+.match .opt.sel{outline:3px solid var(--gold);transform:scale(1.04)}
+.gcard .art{display:grid;place-items:center;aspect-ratio:16/10}
+.gcard .art .em{width:76px;height:76px}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<script src="games.js"></script>
 <script>
 // ===== أضف سلاسلك هنا =====
 // url: الصق رابط مقطع أو قائمة تشغيل من يوتيوب بين علامتي التنصيص، وتظهر صورته تلقائياً
@@ -756,6 +768,10 @@ const quizzes = {
   wudu: {name:"رتّب الوضوء", icon:"💧", a:"#38b6e8", b:"#1a6fb0", from:"من غسل الوجه إلى الرجلين: فتوى الشيخ ابن باز", url:"https://binbaz.org.sa/fatwas/3663/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D9%84%D8%A7-%D9%8A%D8%B9%D9%85%D9%84-%D8%A8%D8%A7%D9%84%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8-%D8%A7%D8%AB%D9%86%D8%A7%D8%A1-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1",
     order:["أقول: بسم الله","أغسل كفّيّ","أتمضمض وأستنشق","أغسل وجهي","أغسل يديّ إلى المرفقين","أمسح رأسي وأذنيّ","أغسل رجليّ إلى الكعبين"]}
 };
+for (const z of Object.values(adventures)) Object.assign(z, {name:"رحلة " + z.cat, adv:true});
+Object.assign(quizzes, adventures);
+const advFor = cat => Object.keys(adventures).find(k => adventures[k].cat === cat);
+const advLink = s => { const k = advFor(s.cat); return `<a class="play" href="#${k ? "play-" + k : "play"}">🗺️ شاهدت؟ العب ${k ? adventures[k].name : "ألعاب البراعم"}</a>`; };
 const quizFor = {usool:"usool", fiqh:"wudu", "book-2831761":"nataallam"};
 const playLink = k => quizFor[k] ? `<a class="play" href="#play-${quizFor[k]}">🎮 اختبر نفسك</a>` : "";
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p,q) => p[0]-q[0]).map(x => x[1]);
@@ -801,7 +817,7 @@ function later(fn, ms){ const here = location.hash; setTimeout(() => { if (locat
 // كل لعبة مكوّنة من عدة مراحل، وبين كل مرحلة وأخرى احتفال صغير
 function playQuiz(id){
   const z = quizzes[id], game = {mistakes:0};
-  const stages = z.cards ? memoryStages(id, z) : z.items ? sortStages(id, z) : z.rounds ? balloonStages(id, z)
+  const stages = z.adv ? advStages(id, z) : z.cards ? memoryStages(id, z) : z.items ? sortStages(id, z) : z.rounds ? balloonStages(id, z)
     : z.seqs ? pick(id, z.seqs, 4).map(([p, o]) => orderStage(z, p, o)) : z.order ? wuduStages(id, z) : quizStages(id, z);
   let n = 0;
   const run = () => {
@@ -891,6 +907,45 @@ function orderStage(z, prompt, order){
     });
   };
 }
+// رحلة المغامرة: خمس محطات، كل محطة بطريقة لعب مختلفة
+const stations = ["اختر","صح أم خطأ","وصّل","أكمل","رتّب"];
+const map = n => `<ol class="map">` + stations.map((t,i) => `<li class="${i < n ? "past" : i === n ? "now" : ""}"><span>${i < n ? "★" : i+1}</span>${t}</li>`).join("") + `</ol>`;
+function advStages(id, z){
+  const head = n => map(n);
+  const mcq = (bank, n) => questionStage(z, pick(id+bank, z[bank], n));
+  const st = [mcq("q", 4), tfStage(z, pick(id+"t", z.t, 5)), matchStage(z, pick(id+"p", z.p, 4)), mcq("f", 3), orderStage(z, ...pick(id+"o", z.o, 1)[0])];
+  return st.map((f,n) => (game, label, done) => f(game, head(n), done));
+}
+function tfStage(z, list){
+  return (game, label, done) => {
+    let n = 0, busy = false;
+    const draw = () => {
+      busy = false;
+      const [text, truth] = list[n];
+      shell(z.name, label + `<p class="q">${text}</p><div class="baskets tf"><button data-v="1"><i>✅</i>صح</button><button data-v="0"><i>❌</i>خطأ</button></div><small class="muted">${n+1} من ${list.length}</small>`);
+      app.querySelectorAll(".tf button").forEach(b => b.onclick = () => {
+        if (busy) return;
+        if (+b.dataset.v !== truth) return wrong(b, game);
+        busy = true; right(b); later(() => ++n < list.length ? draw() : done(), 600);
+      });
+    };
+    draw();
+  };
+}
+function matchStage(z, pairs){
+  return (game, label, done) => {
+    const col = k => shuffle(pairs.map((p,i) => `<button class="opt" data-side="${k}" data-i="${i}">${p[k]}</button>`)).join("");
+    shell(z.name, label + `<p class="q">وصّل كل كلمة بما يناسبها</p><div class="match"><div>${col(0)}</div><div>${col(1)}</div></div>`);
+    let sel = null, left = pairs.length;
+    app.querySelectorAll(".match button").forEach(b => b.onclick = () => {
+      if (!sel || sel.dataset.side === b.dataset.side) { sel?.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+      const a = sel; sel = null; a.classList.remove("sel");
+      if (a.dataset.i !== b.dataset.i) { game.mistakes++; return miss([a, b]); }
+      right(a); right(b); a.disabled = b.disabled = true;
+      if (!--left) later(done, 800);
+    });
+  };
+}
 function wuduStages(id, z){
   const o = z.order;
   const after = o.slice(0, -1).map((s, i) => [`ماذا أفعل بعد: «${s}»؟`, o[i+1], ...shuffle(o.filter((_, k) => k !== i && k !== i+1)).slice(0, 2)]);
@@ -948,8 +1003,8 @@ function balloonStages(id, z){
 }
 function renderPlay(id){
   if (quizzes[id]) return playQuiz(id);
-  app.innerHTML = `<a href="#home">→ الرئيسية</a><section class="panel"><h2><b>❖</b>ألعاب البراعم<b>❖</b></h2><p class="muted" style="text-align:center">نسخة تجريبية، والأسئلة قيد المراجعة</p><div class="games">` +
-    Object.entries(quizzes).map(([k,z]) => `<a class="gcard" style="--a:${z.a};--b:${z.b}" href="#play-${k}"><img class="scene" src="art/${k}.svg" alt=""><b>${z.name}</b><span class="stars">${starText(done["quiz-"+k] || 0)}</span></a>`).join("") + `</div></section>`;
+  app.innerHTML = `<a href="#home">→ الرئيسية</a><section class="panel"><h2><b>❖</b>ألعاب البراعم<b>❖</b></h2><p class="muted" style="text-align:center">نسخة تجريبية، والأسئلة قيد المراجعة</p><h3 class="group">🗺️ رحلات المغامرة</h3><div class="games">` + Object.entries(adventures).map(([k,z]) => `<a class="gcard" style="--a:${z.a};--b:${z.b}" href="#play-${k}"><span class="art">${pretty(z.icon)}</span><b>${z.name}</b><span class="stars">${starText(done["quiz-"+k] || 0)}</span></a>`).join("") + `</div><h3 class="group">🎮 ألعاب متنوعة</h3><div class="games">` +
+    Object.entries(quizzes).filter(([,z]) => !z.adv).map(([k,z]) => `<a class="gcard" style="--a:${z.a};--b:${z.b}" href="#play-${k}"><img class="scene" src="art/${k}.svg" alt=""><b>${z.name}</b><span class="stars">${starText(done["quiz-"+k] || 0)}</span></a>`).join("") + `</div></section>`;
 }
 function render(keep){
   const [id, n] = location.hash.slice(1).split("-");
@@ -1000,7 +1055,7 @@ function render(keep){
     });
     return;
   } else if (n === undefined) {
-    app.innerHTML = `<a href="#home">→ الرئيسية</a>${thumb(s)}<h1>${s.name}</h1><p>${s.desc || s.cat + " · قناة " + s.by.replace(/^قناة /,"")}</p>${progress(s)}<br>${playLink(s.id)}<br>` +
+    app.innerHTML = `<a href="#home">→ الرئيسية</a>${thumb(s)}<h1>${s.name}</h1><p>${s.desc || s.cat + " · قناة " + s.by.replace(/^قناة /,"")}</p>${progress(s)}<br>${advLink(s)}${playLink(s.id)}<br>` +
       s.lessons.map((l,i) => `<div class="row"><input type="checkbox" data-i="${i}" aria-label="أنهيت ${l.t}" ${done[key(s,i)] ? "checked" : ""}><a class="card item" href="#${s.id}-${i}">${pic(videoId(l.url))}<div>${i+1}. ${l.t}</div></a></div>`).join("");
     app.querySelectorAll("input").forEach(c => c.onchange = () => {
       done[key(s,c.dataset.i)] = c.checked;
@@ -1012,6 +1067,7 @@ function render(keep){
     app.innerHTML = `<a href="#${s.id}">→ ${s.name}</a><h1>${l.t}</h1>
       ${player(l)}
       <button id="seen">${done[key(s,i)] ? "✅ أنهيت الدرس" : "أنهيت الدرس"}</button><br>
+      ${done[key(s,i)] ? advLink(s) + "<br>" : ""}
       ${i+1 < s.lessons.length ? `<a href="#${s.id}-${i+1}">الدرس التالي ←</a>` : ""}`;
     document.getElementById("seen").onclick = e => {
       done[key(s,i)] = true;
